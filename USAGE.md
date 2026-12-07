@@ -4,6 +4,8 @@
 
 Open `action_reviewer.html` directly in a modern desktop browser. Choose the video and draft in either order, or drop both files anywhere on the page. The browser decodes the video locally. Opening a draft alone enables annotation editing and seeking on the timeline without a video image.
 
+Choose **Try Live Demo** or open `action_reviewer.html?demo=1` to load the built-in 16-second, 30 fps assembly sequence. Play, step frames, edit intervals, and export as with local footage. **Replace video** and **Replace draft** open local files from the media strip. The sun/moon button remembers the studio theme for the next session.
+
 **Machine drafts.** The reviewer recognizes a root `schema_version` beginning with `machine-draft`, or a root `actions` array with `video` metadata. It retains the original envelope, including scan coverage, run metadata, limitations, failed stages, normalization history, and timeline segments. It reads `video.path` or `video.source_path` as the source media and `video.source_frame_rate` as the frame rate. Reviewed drafts can be reopened, including their rejection audit.
 
 **Generic JSON.** Supply an array of records, a single record, or a wrapper with a `records`, `annotations`, `actions`, or `data` array. Canonical player records can contain `id`, `source_media`, `time`, `labels`, `boxes`, and `relations`. Flat records can supply `action_id`, `label`, `object`, `description`, and `reviewer_note`. Missing action IDs are generated. Duplicate IDs receive a numeric suffix. With mixed source files, a loaded video's basename selects matching records case-insensitively, including Windows paths. The timeline caption indicates when the queue is showing all records because no name matched.
@@ -27,11 +29,13 @@ A02,bench.mp4,4,4.5,Check latch,Connector latch,uncertain
 
 ## Verify action intervals
 
-Click a timeline bar or queue row to select and seek. Overlapping intervals occupy separate lanes. Bars are at least four pixels wide. Hatched bands show failed scan windows. The overlay shows active records, review-state badges, and available spatial annotations. Clear **Hide rejected on overlay** to inspect rejected records. The search and decision filters control the queue and interval bars. The monitor still displays concurrent actions for the loaded media.
+Click a timeline bar or queue row to select and seek. Overlapping intervals occupy separate lanes. Bars are at least six pixels wide. Choose **Fit**, **2x**, **4x**, **8x**, or **16x** to zoom around the playhead. Hold Ctrl or Cmd and scroll to zoom around the pointer. Drag the ruler to scrub. **Auto-follow** keeps the playhead visible during playback. Hatched bands show failed scan windows. The overlay shows active records, review-state badges, and available spatial annotations. Clear **Hide rejected on overlay** to inspect rejected records. The search and decision filters control the queue and interval bars. The monitor still displays concurrent actions for the loaded media.
 
-Use **Loop selected** to replay a short interval. Use the scrubber or evidence chips to position the playhead, then press **[** or **]** to set a boundary. Type seconds directly or nudge by one source frame or half a second. Each edit marks `boundary_status` as `human_refined`. The editor keeps both endpoints ordered and within the available media duration. For variable-frame-rate media the frame controls move by a nominal frame duration.
+Drag a handle on the selected interval to trim it. The readout shows the new boundary while dragging, and Undo restores the whole gesture. Use **Loop selected** to replay a short interval. Use the scrubber or evidence chips to position the playhead, then press **[** or **]** to set a boundary. Type seconds directly or nudge by one source frame or half a second. Each edit marks `boundary_status` as `human_refined`. The editor keeps both endpoints ordered and within the available media duration. For variable-frame-rate media the frame controls move by a nominal frame duration.
 
 **Approve** sets `review_status` to `approved`, clears `review_required`, and sets confidence to `observed`. **Reject** clears the review requirement and keeps the record for audit. **Pending** restores the review requirement. Auto-advance searches forward through the filtered queue for a pending action and wraps at the end. The top progress meter counts decisions across the entire draft.
+
+Press **Ctrl+K** or **Cmd+K** to search commands and jump to actions by label, object, ID, or timestamp. Use the arrow keys and Enter to run a result. Escape closes the palette. Press **?** to see the shortcut list.
 
 ## Normalize labels and recover missed actions
 
