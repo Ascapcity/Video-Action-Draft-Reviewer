@@ -1,0 +1,412 @@
+{
+  "schema_version": "machine-draft-0.2",
+  "annotation_mode": "discovery",
+  "status": "machine_draft",
+  "review_status": "pending",
+  "video": {
+    "path": "bench_assembly.mp4",
+    "source_path": "bench_assembly.mp4",
+    "duration_s": 16,
+    "width": 1920,
+    "height": 1080,
+    "source_frame_rate": 30
+  },
+  "actions": [
+    {
+      "action_id": "ACTION_0001",
+      "label_id": "LABEL_0001",
+      "label": "Pick up board",
+      "object": "Controller board",
+      "description": "Fingers lift the board clear of the tray.",
+      "start_s": 0,
+      "end_s": 2.5,
+      "status": "observed",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00000",
+          "timestamp_s": 0
+        },
+        {
+          "frame_id": "frame-00060",
+          "timestamp_s": 2.0
+        }
+      ],
+      "window_ids": [
+        "window-01"
+      ]
+    },
+    {
+      "action_id": "ACTION_0002",
+      "label_id": "LABEL_0002",
+      "label": "Seat board",
+      "object": "Fixture",
+      "description": "The board rests against both fixture stops.",
+      "start_s": 2.5,
+      "end_s": 5,
+      "status": "observed",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00075",
+          "timestamp_s": 2.5
+        },
+        {
+          "frame_id": "frame-00135",
+          "timestamp_s": 4.5
+        }
+      ],
+      "window_ids": [
+        "window-01"
+      ]
+    },
+    {
+      "action_id": "ACTION_0003",
+      "label_id": "LABEL_0003",
+      "label": "Align connector",
+      "object": "Ribbon cable",
+      "description": "The cable tip approaches the socket. The latch is partly hidden.",
+      "start_s": 5,
+      "end_s": 6.5,
+      "status": "uncertain",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00150",
+          "timestamp_s": 5
+        },
+        {
+          "frame_id": "frame-00180",
+          "timestamp_s": 6.0
+        }
+      ],
+      "window_ids": [
+        "window-01"
+      ],
+      "warnings": [
+        "Socket visibility is limited."
+      ],
+      "merge_notes": [
+        "Kept separate from the following insertion."
+      ]
+    },
+    {
+      "action_id": "ACTION_0004",
+      "label_id": "LABEL_0004",
+      "label": "Insert cable",
+      "object": "Ribbon cable",
+      "description": "The blue stiffener slides into the socket.",
+      "start_s": 6.5,
+      "end_s": 8,
+      "status": "observed",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00195",
+          "timestamp_s": 6.5
+        },
+        {
+          "frame_id": "frame-00225",
+          "timestamp_s": 7.5
+        }
+      ],
+      "window_ids": [
+        "window-01"
+      ]
+    },
+    {
+      "action_id": "ACTION_0005",
+      "label_id": "LABEL_0005",
+      "label": "Close latch",
+      "object": "Connector latch",
+      "description": "The fingertip covers the latch during its downward motion.",
+      "start_s": 10,
+      "end_s": 11,
+      "status": "uncertain",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00300",
+          "timestamp_s": 10
+        },
+        {
+          "frame_id": "frame-00315",
+          "timestamp_s": 10.5
+        }
+      ],
+      "window_ids": [
+        "window-03"
+      ]
+    },
+    {
+      "action_id": "ACTION_0006",
+      "label_id": "LABEL_0006",
+      "label": "Inspect joint",
+      "object": "Ribbon cable",
+      "description": "The operator tilts the fixture to inspect the seated cable.",
+      "start_s": 11,
+      "end_s": 13.5,
+      "status": "observed",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00330",
+          "timestamp_s": 11
+        },
+        {
+          "frame_id": "frame-00390",
+          "timestamp_s": 13.0
+        }
+      ],
+      "window_ids": [
+        "window-03"
+      ]
+    },
+    {
+      "action_id": "ACTION_0007",
+      "label_id": "LABEL_0001",
+      "label": "Pick up board",
+      "object": "Controller board",
+      "description": "The assembled board is lifted from the fixture.",
+      "start_s": 13.5,
+      "end_s": 16,
+      "status": "observed",
+      "boundary_status": "coarse_sampled",
+      "review_status": "pending",
+      "review_required": true,
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00405",
+          "timestamp_s": 13.5
+        },
+        {
+          "frame_id": "frame-00465",
+          "timestamp_s": 15.5
+        }
+      ],
+      "window_ids": [
+        "window-03"
+      ]
+    }
+  ],
+  "action_catalog": [
+    {
+      "label_id": "LABEL_0001",
+      "label": "Pick up board",
+      "object": "Controller board",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    },
+    {
+      "label_id": "LABEL_0002",
+      "label": "Seat board",
+      "object": "Fixture",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    },
+    {
+      "label_id": "LABEL_0003",
+      "label": "Align connector",
+      "object": "Ribbon cable",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    },
+    {
+      "label_id": "LABEL_0004",
+      "label": "Insert cable",
+      "object": "Ribbon cable",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    },
+    {
+      "label_id": "LABEL_0005",
+      "label": "Close latch",
+      "object": "Connector latch",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    },
+    {
+      "label_id": "LABEL_0006",
+      "label": "Inspect joint",
+      "object": "Ribbon cable",
+      "status": "machine_candidate",
+      "review_status": "pending"
+    }
+  ],
+  "timeline_segments": [
+    {
+      "kind": "action",
+      "action_id": "ACTION_0001",
+      "label_id": "LABEL_0001",
+      "label": "Pick up board",
+      "source_start_s": 0,
+      "source_end_s": 2.5,
+      "duration_s": 2.5,
+      "description": "Fingers lift the board clear of the tray.",
+      "segment_id": "TIMELINE_0001",
+      "order": 1
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0002",
+      "label_id": "LABEL_0002",
+      "label": "Seat board",
+      "source_start_s": 2.5,
+      "source_end_s": 5,
+      "duration_s": 2.5,
+      "description": "The board rests against both fixture stops.",
+      "segment_id": "TIMELINE_0002",
+      "order": 2
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0003",
+      "label_id": "LABEL_0003",
+      "label": "Align connector",
+      "source_start_s": 5,
+      "source_end_s": 6.5,
+      "duration_s": 1.5,
+      "description": "The cable tip approaches the socket. The latch is partly hidden.",
+      "segment_id": "TIMELINE_0003",
+      "order": 3
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0004",
+      "label_id": "LABEL_0004",
+      "label": "Insert cable",
+      "source_start_s": 6.5,
+      "source_end_s": 8,
+      "duration_s": 1.5,
+      "description": "The blue stiffener slides into the socket.",
+      "segment_id": "TIMELINE_0004",
+      "order": 4
+    },
+    {
+      "kind": "unknown",
+      "source_start_s": 8,
+      "source_end_s": 10,
+      "duration_s": 2,
+      "unknown_reason": "failed_scan",
+      "description": "The scan did not establish what happened in this window.",
+      "segment_id": "TIMELINE_0005",
+      "order": 5
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0005",
+      "label_id": "LABEL_0005",
+      "label": "Close latch",
+      "source_start_s": 10,
+      "source_end_s": 11,
+      "duration_s": 1,
+      "description": "The fingertip covers the latch during its downward motion.",
+      "segment_id": "TIMELINE_0006",
+      "order": 6
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0006",
+      "label_id": "LABEL_0006",
+      "label": "Inspect joint",
+      "source_start_s": 11,
+      "source_end_s": 13.5,
+      "duration_s": 2.5,
+      "description": "The operator tilts the fixture to inspect the seated cable.",
+      "segment_id": "TIMELINE_0007",
+      "order": 7
+    },
+    {
+      "kind": "action",
+      "action_id": "ACTION_0007",
+      "label_id": "LABEL_0001",
+      "label": "Pick up board",
+      "source_start_s": 13.5,
+      "source_end_s": 16,
+      "duration_s": 2.5,
+      "description": "The assembled board is lifted from the fixture.",
+      "segment_id": "TIMELINE_0008",
+      "order": 8
+    }
+  ],
+  "failed_stages": [
+    {
+      "stage": "discovery_scan",
+      "window_id": "window-02",
+      "start_s": 8,
+      "end_s": 10,
+      "error": "No usable frames returned."
+    }
+  ],
+  "deferred_observations": [
+    {
+      "candidate_index": 1,
+      "window_id": "window-01",
+      "reason": "Only one frame supports this observation.",
+      "raw_action": {
+        "label": "Touch latch",
+        "object": "Connector latch",
+        "description": "A fingertip touches the latch in one frame.",
+        "status": "uncertain"
+      },
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00165",
+          "timestamp_s": 5.5
+        }
+      ],
+      "status": "uncertain",
+      "review_status": "pending"
+    },
+    {
+      "candidate_index": 2,
+      "window_id": "window-03",
+      "reason": "Only one frame supports this observation.",
+      "raw_action": {
+        "label": "Point at joint",
+        "object": "Ribbon cable",
+        "description": "One frame suggests the operator points at the joint.",
+        "status": "uncertain"
+      },
+      "evidence_frames": [
+        {
+          "frame_id": "frame-00360",
+          "timestamp_s": 12
+        }
+      ],
+      "status": "uncertain",
+      "review_status": "pending"
+    }
+  ],
+  "scan_coverage": {
+    "source_duration_s": 16,
+    "scanned_intervals_s": [
+      [
+        0,
+        8
+      ],
+      [
+        10,
+        16
+      ]
+    ],
+    "scanned_seconds": 14,
+    "full_video_scanned": false
+  },
+  "limitations": [
+    "Synthetic review example. The middle scan window contains no usable observations."
+  ],
+  "review_queue_count": 7
+}

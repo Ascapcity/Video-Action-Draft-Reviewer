@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Action Draft Reviewer</title>
+<style>
+:root{color-scheme:light;--paper:#f1f3f5;--ink:#192733;--muted:#586875;--line:#d6dce1;--blue:#285be0;--observed:#487dc8;--uncertain:#b77a18;--approved:#238167;--rejected:#93646d;font:14px/1.45 "Inter","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body{margin:0}header{background:#142637;color:#fafbfd;padding:20px clamp(16px,3vw,52px);display:flex;align-items:center;gap:14px}.brand{width:34px;height:34px;border:2px solid #8faeff;border-radius:7px;position:relative;background:repeating-linear-gradient(90deg,transparent 0 5px,#95b6ff 5px 7px,transparent 7px 10px) center bottom 5px/22px 4px no-repeat}.brand:before{content:"";position:absolute;top:5px;left:10px;border-left:11px solid #c2d5ff;border-top:7px solid transparent;border-bottom:7px solid transparent}h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.045em;margin:0}h2,h3,p{margin:0}h2{font-size:18px;letter-spacing:-.035em}h3{font-size:14px}small,.muted{color:var(--muted)}main{max-width:1720px;margin:auto;padding:18px clamp(12px,2.4vw,42px) 35px}.card{background:white;border:1px solid var(--line);border-radius:10px;min-width:0}.panel{padding:15px 17px}.row,.head,.tools,.tabs,.progress,.imports,.nudges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.head{justify-content:space-between;margin-bottom:12px}.imports{gap:12px;margin-bottom:12px}.file{cursor:pointer;padding:10px 16px;flex:1 1 250px;display:flex;align-items:center;gap:12px;min-width:0}.file b{white-space:nowrap}.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.file input{position:absolute;width:1px;height:1px;opacity:0}.file:focus-within,.drag{outline:3px solid #6393f0}.progress{padding:11px 17px;margin-bottom:14px;gap:clamp(10px,2vw,32px)}.count{font-variant-numeric:tabular-nums}.count b{margin-left:4px}progress{width:min(200px,30vw);height:8px;accent-color:var(--approved)}.progress progress{margin-left:auto}.workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);align-items:start;gap:14px}.column{display:grid;gap:14px;min-width:0}.stage{background:#101923;position:relative;aspect-ratio:16/9;max-height:52vh;display:grid;place-items:center;overflow:hidden}.stage video,.stage canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}.stage canvas{pointer-events:none}.stage p{color:#b4c2d0;text-align:center;padding:20px}.transport{border-bottom:1px solid var(--line);padding:10px 16px}.scrub{flex:1;min-width:60px;accent-color:var(--blue)}.clock,.mono,.badge,kbd,.time{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}.clock,.time{font-size:12px}.tools{margin-top:8px}.timeline{position:relative;background:repeating-linear-gradient(90deg,#e3e8ec 0 1px,transparent 1px 10%);overflow:hidden;min-height:40px;border:1px solid var(--line);border-radius:4px}.bar,.band,.playhead{position:absolute}.bar{min-width:4px;height:10px;padding:0;border-radius:2px;border:0}.bar.selected{outline:2px solid #182838;outline-offset:1px;z-index:2}.bar:hover{filter:brightness(.85)}.band{top:0;bottom:0;background:repeating-linear-gradient(130deg,#bb47482e 0 2px,#bb474812 2px 6px)}.playhead{top:0;bottom:0;width:1px;background:#17202d;pointer-events:none;z-index:3}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}.dot:before{content:"";display:inline-block;width:8px;height:8px;background:var(--dot);border-radius:50%;margin-right:4px}.observed{--dot:var(--observed)}.uncertain{--dot:var(--uncertain)}.approved{--dot:var(--approved)}.rejected{--dot:var(--rejected)}.bar{background:var(--dot)}
+button,select,input,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input:not([type=checkbox]):not([type=file]):not([type=range]),textarea{border:1px solid #c5cfd7;border-radius:5px;background:#fff;padding:6px 9px;max-width:100%}button{font-size:13px;font-weight:550}button:hover:enabled{border-color:#7289a1;background:#f2f5f9}button.primary,.tabs button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}button.primary:hover:enabled,.tabs button[aria-pressed=true]:hover{background:#204bbb}button:disabled,fieldset:disabled{opacity:.53}button:disabled{cursor:default}button.good{color:#16614b;background:#e6f4ed}button.bad{color:#8a3949;background:#fbeef0}:focus-visible{outline:3px solid #759afa;outline-offset:2px}.check{display:inline-flex;align-items:center;gap:4px;font-size:12px}.check input{accent-color:var(--blue)}.badge{padding:3px 8px;border-radius:4px;font-size:11px;background:#e9edf2;color:#3a5062}.save{margin-left:auto;background:#273e51;color:#e7f3ff}.filters,.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.filters{grid-template-columns:minmax(120px,1.7fr) 1fr 1fr;margin:10px 0}.field{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:600}.field input,.field textarea,.field select{width:100%;font-size:14px;font-weight:400}.records{max-height:44vh;min-height:70px;overflow:auto;border-top:1px solid var(--line)}.record{display:flex;align-items:center;gap:10px;padding:8px 3px;border-bottom:1px solid #e6eaed}.record .pick{border:0;background:transparent;text-align:left;min-width:0;flex:1;display:grid;grid-template-columns:90px minmax(0,1fr);align-items:baseline;gap:6px}.record strong,.record small{overflow-wrap:anywhere}.record.selected{background:#edf3ff;box-shadow:inset 3px 0 #3c69cb}.record small{display:block;font-weight:400}.empty{padding:15px 0;color:var(--muted)}fieldset{padding:0;margin:0;min-width:0;border:none}.section{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}.stack{display:grid;gap:9px}.nudges{gap:3px;margin-top:5px}.nudges button{font-size:11px;padding:4px 6px}.full{grid-column:1/-1}textarea{resize:vertical}.evidence{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted)}summary{cursor:pointer;font-weight:600}details .stack,details table{margin-top:10px}table{border-collapse:collapse;font-size:13px}td{padding:3px 10px 3px 0}.bottom{margin-top:14px}.notice{color:#3d5264;min-height:1.4em;margin:5px 0;font-size:13px}.warning{color:#9a391b}.split{justify-content:space-between}.spaced{margin-top:8px}.tabs button{font-size:12px}.file b:before{content:"+";font-weight:700;color:var(--blue);margin-right:8px}[hidden]{display:none!important}
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(295px,1fr)}.filters{grid-template-columns:1fr 1fr}.filters .field:first-child{grid-column:1/-1}.formgrid.bound{grid-template-columns:1fr}}
+@media(max-width:720px){.workspace{grid-template-columns:1fr}.panel{padding:13px}.stage{max-height:45vh}.imports{gap:6px}.file{flex-basis:100%}.progress{gap:9px}.progress progress{margin-left:0}.records{max-height:33vh}.formgrid.bound{grid-template-columns:1fr 1fr}header{padding:14px}.badge.save{max-width:120px}.clock{font-size:11px}}
+</style>
+</head>
+<body>
+<header><span class="brand" aria-hidden="true"></span><h1>Video Action Draft Reviewer</h1><span class="badge save" id="save" role="status">No draft loaded</span></header>
+<main>
+<div class="imports">
+<label class="file card"><input id="videoFile" type="file" accept="video/*"><b>Open video</b><span id="videoName">Choose or drop a video file</span></label>
+<label class="file card"><input id="draftFile" type="file" accept=".json,.jsonl,.csv,.tsv"><b>Open draft</b><span id="draftName">Choose or drop JSON, JSONL, CSV, or TSV</span></label>
+</div>
+<section class="card progress" aria-label="Review progress"><strong>Review progress</strong><span class="count">Total <b id="total">0</b></span><span class="count">Approved <b id="approved">0</b></span><span class="count">Pending <b id="pending">0</b></span><span class="count">Rejected <b id="rejected">0</b></span><progress id="meter" value="0" max="1" aria-label="Decisions made"></progress><span id="percent">0%</span></section>
+<div class="workspace"><div class="column">
+<section class="card"><div class="panel row split"><h2>Video monitor</h2><label class="check"><input type="checkbox" id="hideRejected" checked>Hide rejected on overlay</label></div>
+<div class="stage"><video id="video" playsinline preload="metadata"></video><canvas id="overlay" aria-hidden="true"></canvas><p id="videoEmpty">Open a video to inspect action boundaries.</p></div>
+<div class="transport"><div class="row"><span class="clock" id="clock">00:00.000</span><input class="scrub" id="scrub" type="range" min="0" max="0" step="0.001" value="0" aria-label="Playhead"><span class="clock" id="duration">00:00.000</span></div>
+<div class="tools"><button id="play" class="primary">Play</button><button id="backSec">−1s</button><button id="backFrame">−1f</button><button id="nextFrame">+1f</button><button id="nextSec">+1s</button><select id="speed" aria-label="Playback speed"><option value=".25">0.25x</option><option value=".5">0.5x</option><option value=".75">0.75x</option><option value="1" selected>1x</option><option value="1.5">1.5x</option><option value="2">2x</option></select><label class="check"><input id="loop" type="checkbox">Loop selected</label></div></div>
+<div class="panel"><div class="head"><h3>Interval timeline</h3><small id="scope"></small></div><div id="timeline" class="timeline"></div><div class="legend"><span class="dot observed">Observed</span><span class="dot uncertain">Uncertain</span><span class="dot approved">Approved</span><span class="dot rejected">Rejected</span><span id="failedLegend" hidden>▧ Failed window</span></div></div></section>
+<section class="card panel"><div class="head"><h2>Review queue</h2><button id="new">+ New Action (C)</button></div><div id="tabs" class="tabs"><button id="actionsTab">Actions (0)</button><button id="deferredTab" hidden>Deferred Observations</button><button id="segmentsTab" hidden>Timeline Segments</button></div>
+<div id="filters" class="filters"><label class="field">Search<input id="search" type="search" placeholder="Label, object, notes, or ID"></label><label class="field">Review status<select id="reviewFilter"><option value="">All</option><option>pending</option><option>approved</option><option>rejected</option></select></label><label class="field">Confidence<select id="confidenceFilter"><option value="">All</option><option>observed</option><option>uncertain</option></select></label></div>
+<div class="records" id="records"></div></section></div>
+<aside class="card panel"><div class="head"><h2>Action inspector</h2><span id="stateBadge" class="badge">No selection</span></div><small id="recordId" class="mono"></small>
+<fieldset id="inspector"><div class="section stack"><div class="row"><button id="approve" class="good">Approve (A)</button><button id="reject" class="bad">Reject (R)</button><button id="undecide">Pending (U)</button></div><label class="check"><input id="advance" type="checkbox" checked>Auto-advance on decision</label><div class="row"><button id="prev">Prev (J)</button><button id="next">Next (K)</button><button id="nextPending">Next Pending (N)</button></div></div>
+<div class="section stack"><h3>Temporal boundaries</h3><div class="formgrid bound"><div><label class="field">Start (s)<input id="start" type="number" min="0" step="0.001"></label><div class="nudges" id="startTools"></div><button class="spaced" id="setStart">Set Start = Current [</button></div><div><label class="field">End (s)<input id="end" type="number" min="0" step="0.001"></label><div class="nudges" id="endTools"></div><button class="spaced" id="setEnd">Set End = Current ]</button></div></div><small id="boundaryState"></small></div>
+<div class="section formgrid"><label class="field full">Action label<input id="label" list="labelCatalog"></label><datalist id="labelCatalog"></datalist><label class="field">Target object<input id="object" list="objectCatalog"></label><datalist id="objectCatalog"></datalist><label class="field">Confidence<select id="confidence"><option>observed</option><option>uncertain</option></select></label><label class="field full">Description / Evidence notes<textarea id="description" rows="2"></textarea></label><label class="field full">Reviewer note<input id="note"></label></div>
+<div class="section stack"><h3>Evidence &amp; context</h3><div id="evidence" class="row"></div><div id="context" class="evidence"></div></div><button class="spaced bad" id="remove">Delete Action</button></fieldset>
+<details class="section" id="mergeDetails"><summary>Merge / Rename Label Across All...</summary><div class="stack"><label class="field">Current label<input id="oldLabel" list="labelCatalog"></label><label class="field">Limit to object (optional)<input id="matchObject" list="objectCatalog"></label><label class="field">New label<input id="newLabel" list="labelCatalog"></label><button id="merge">Replace matching labels</button></div></details>
+<div class="row section"><button id="undo">Undo</button><button id="reset">Reset All Edits</button></div></aside></div>
+<div class="notice" role="status" id="notice"></div>
+<section class="card panel"><div class="head"><h2>Export review</h2><small>Exports use the entire draft.</small></div><div class="row"><button id="reviewed" class="primary">Export Reviewed Draft (.json)</button><select id="cleanFilter" aria-label="Clean export filter"><option value="approved">Approved only</option><option value="observed">Approved + Pending Observed</option></select><button id="cleanJson">Export Clean JSON (.clean.json)</button><button id="cleanCsv">Export Clean CSV (.clean.csv)</button></div></section>
+<details class="card panel bottom"><summary>Keyboard Shortcuts</summary><table><tbody><tr><td>Space / L</td><td>Play or pause / loop selected</td></tr><tr><td>, / .</td><td>Step backward / forward one frame</td></tr><tr><td>← / →</td><td>Seek backward / forward one second</td></tr><tr><td>A / R / U</td><td>Approve / reject / mark pending</td></tr><tr><td>J / K / N</td><td>Previous / next / next pending</td></tr><tr><td>[ / ]</td><td>Set start / end to playhead</td></tr><tr><td>C</td><td>Create an action</td></tr><tr><td>Ctrl+Z / Cmd+Z</td><td>Undo a review edit</td></tr></tbody></table></details>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const video = $('video');
+const canvas = $('overlay');
+const ctx = canvas.getContext('2d');
+const list = value => Array.isArray(value) ? value : [];
+const basename = value => String(value || '').split(/[\\/]/).pop().toLowerCase();
+const ms = value => Math.round(value * 1000) / 1000;
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const clock = value => {
+  const ticks = Math.round(Math.max(0, value) * 1000);
+  return String(Math.floor(ticks / 60000)).padStart(2, '0') + ':' +
+    String(Math.floor(ticks / 1000) % 60).padStart(2, '0') + '.' + String(ticks % 1000).padStart(3, '0');
+};
+const node = (tag, text, cls) => {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+function button(text, click, cls) {
+  const el = node('button', text, cls);
+  el.onclick = click;
+  return el;
+}
+function notice(message, error = false) {
+  $('notice').textContent = message;
+  $('notice').className = error ? 'notice warning' : 'notice';
+}
+const state = {
+  root:null, name:'', key:'', base:new Map(), rows:[], promoted:[], history:[],
+  selected:null, view:'actions', mediaName:'', mediaURL:'', cursor:0, mediaRows:[],
+  visible:[], extent:0, dirty:false, timer:0, raf:0, loadSerial:0
+};
+const current = () => state.rows.find(r => r.action_id === state.selected);
+const deferred = () => list(state.root?.deferred_observations);
+const segments = () => list(state.root?.timeline_segments);
+const failures = () => list(state.root?.failed_stages);
+const mediaDuration = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+const hardLimit = () => mediaDuration() || Number(state.root?.video?.duration_s) || Infinity;
+const frame = () => 1 / (current()?.source_fps || Number(state.root?.video?.source_frame_rate) || 30);
+function firstNumber(...values) {
+  for (const v of values) if (v != null && v !== '' && Number.isFinite(Number(v))) return Number(v);
+}
+function evidenceTime(frame) {
+  return typeof frame === 'object' && frame !== null ? firstNumber(frame.timestamp_s, frame.timestamp_sec) : firstNumber(frame);
+}
+function delimited(text, delimiter) {
+  const lines = [];
+  let row = [], field = '', quoted = false;
+  function endRow() {
+    row.push(field);
+    if (row.some(cell => cell !== '')) lines.push(row);
+    row = []; field = '';
+  }
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+      else if (quoted || !field) quoted = !quoted;
+      else field += ch;
+    } else if (!quoted && ch === delimiter) { row.push(field); field = ''; }
+    else if (!quoted && (ch === '\r' || ch === '\n')) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      endRow();
+    } else field += ch;
+  }
+  if (quoted) throw Error('Unclosed quoted field.');
+  endRow();
+  if (!lines.length) throw Error('The table is empty.');
+  const headers = lines.shift().map(h => h.trim());
+  return lines.map((cells, i) => {
+    if (cells.length !== headers.length) throw Error('Column count differs in record ' + (i + 1) + '.');
+    return Object.fromEntries(headers.map((h, j) => [h, cells[j]]));
+  });
+}
+function parseFile(text, name) {
+  const ext = name.split('.').pop().toLowerCase();
+  text = text.replace(/^\uFEFF/, '');
+  if (ext === 'csv' || ext === 'tsv') return delimited(text, ext === 'csv' ? ',' : '\t');
+  if (ext === 'jsonl') return text.split(/\r?\n/).flatMap((line, i) => {
+    if (!line.trim()) return [];
+    try { return [JSON.parse(line)]; } catch { throw Error('Invalid JSON on line ' + (i + 1) + '.'); }
+  });
+  if (ext !== 'json') throw Error('Choose a JSON, JSONL, CSV, or TSV draft.');
+  return JSON.parse(text);
+}
+function spatial(value) {
+  if (typeof value === 'string') { try { return JSON.parse(value); } catch { return []; } }
+  return value ?? [];
+}
+function normalize(raw, index, media, forceRejected = false) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('Invalid object in record ' + (index + 1) + '.');
+  const t = {...raw, ...raw.time};
+  const fpsValue = firstNumber(t.source_fps, t.fps, t.frame_rate, media.source_frame_rate);
+  const fps = fpsValue > 0 ? fpsValue : 30;
+  const frameStart = firstNumber(t.start_frame, t.frame_start, t.startFrame, t.frame_index, t.frame_id, t.frame);
+  const frameEnd = firstNumber(t.end_frame, t.frame_end, t.endFrame);
+  const start = firstNumber(t.start_s, t.start_sec, t.source_start_s, t.start, t.onset,
+    t.timestamp_s, t.timestamp_sec, t.timestamp, frameStart / fps);
+  if (start === undefined) throw Error('No valid start time, timestamp, or frame in record ' + (index + 1) + '.');
+  const end = firstNumber(t.end_s, t.end_sec, t.source_end_s, t.end, t.offset,
+    (frameEnd + (t.end_convention === 'inclusive' ? 1 : 0)) / fps);
+  const start_s = Math.max(0, start);
+  const review = forceRejected ? 'rejected' : raw.review_status;
+  const review_status = ['approved','rejected'].includes(review) ? review : 'pending';
+  return {...raw, action_id:String(raw.action_id ?? raw.id ?? raw.sample_id ?? raw.annotation_id ?? 'ACTION_' + (index + 1)),
+    source_media:String(raw.source_media || raw.video_path || raw.video_file || raw.filename || raw.media?.path ||
+      (typeof raw.video === 'string' ? raw.video : '') || media.path || media.source_path || ''),
+    source_fps:fps, start_s, end_s:end > start_s ? end : start_s + 1 / fps,
+    label:String(raw.label ?? raw.labels?.action ?? raw.action ?? (typeof raw.labels === 'string' ? raw.labels : '')),
+    object:String(raw.object ?? raw.labels?.noun ?? raw.noun ?? ''), description:String(raw.description ?? raw.labels?.narration ?? raw.narration ?? ''),
+    status:raw.status === 'uncertain' ? 'uncertain' : 'observed', review_status, review_required:review_status === 'pending',
+    boundary_status:raw.boundary_status || 'unreviewed', reviewer_note:String(raw.reviewer_note ?? ''),
+    boxes:spatial(raw.boxes ?? raw.bboxes ?? raw.bbox), relations:spatial(raw.relations ?? raw.relationships)};
+}
+function dataset(payload) {
+  if (!payload || typeof payload !== 'object') throw Error('Expected a JSON object or an array.');
+  const machine = String(payload.schema_version || '').startsWith('machine-draft') || (Array.isArray(payload.actions) && payload.video);
+  const root = machine ? structuredClone(payload) : null;
+  if (root && !Array.isArray(root.actions)) throw Error('The machine draft is missing its actions array.');
+  const records = root ? root.actions : Array.isArray(payload) ? payload :
+    [payload.records, payload.annotations, payload.actions, payload.data].find(Array.isArray) || [payload];
+  const media = payload.video || {};
+  const rows = records.map((r, i) => normalize(r, i, media));
+  if (root) for (const r of list(root.rejected_actions)) rows.push(normalize(r, rows.length, media, true));
+  const used = new Set();
+  for (const r of rows) {
+    const original = r.action_id;
+    let n = 1;
+    while (used.has(r.action_id)) r.action_id = original + '~' + (++n);
+    used.add(r.action_id);
+  }
+  return {root, rows};
+}
+async function signature(text) {
+  if (globalThis.crypto?.subtle) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return text.length + '-' + (h >>> 0);
+}
+// Original records are immutable. History shares untouched records and their evidence arrays.
+function checkpoint() {
+  state.history.push({rows:state.rows, promoted:state.promoted, selected:state.selected, view:state.view});
+  if (state.history.length > 48) state.history.shift();
+}
+function patch() {
+  const edits = [], added = [], ids = new Set();
+  const evidenceSources = new Map(state.promoted.map(i => [deferred()[i]?.evidence_frames,i]));
+  for (const row of state.rows) {
+    ids.add(row.action_id);
+    const base = state.base.get(row.action_id);
+    if (!base) {
+      const index = evidenceSources.get(row.evidence_frames);
+      if (index !== undefined && row.evidence_frames) {
+        const {evidence_frames, ...fields} = row;
+        added.push({fields, evidenceFrom:index});
+      } else added.push({fields:row});
+      continue;
+    }
+    if (base === row) continue;
+    const changes = Object.fromEntries(Object.entries(row).filter(([key, value]) => base[key] !== value));
+    if (Object.keys(changes).length) edits.push([row.action_id, changes]);
+  }
+  return {version:1, edits, added, deleted:[...state.base.keys()].filter(id => !ids.has(id)), promoted:state.promoted};
+}
+function restore(raw) {
+  const p = JSON.parse(raw);
+  if (p.version !== 1 || ![p.edits,p.added,p.deleted,p.promoted].every(Array.isArray)) throw Error('Unknown save format.');
+  const edits = new Map(p.edits), removed = new Set(p.deleted);
+  const rows = [...state.base.values()].filter(r => !removed.has(r.action_id)).map(r =>
+    edits.has(r.action_id) ? {...r, ...edits.get(r.action_id), action_id:r.action_id} : r);
+  state.rows = rows.concat(p.added.map(entry => entry.evidenceFrom === undefined ? entry.fields :
+    {...entry.fields, evidence_frames:deferred()[entry.evidenceFrom]?.evidence_frames || []}));
+  state.promoted = p.promoted;
+}
+function flush() {
+  clearTimeout(state.timer);
+  if (!state.key || !state.dirty) return true;
+  try {
+    const p = patch();
+    if (p.edits.length || p.added.length || p.deleted.length || p.promoted.length) localStorage.setItem(state.key, JSON.stringify(p));
+    else localStorage.removeItem(state.key);
+    state.dirty = false;
+    $('save').textContent = 'Saved locally';
+    return true;
+  } catch {
+    $('save').textContent = 'Local save unavailable';
+    notice('Browser storage is full or unavailable. Export the reviewed draft to keep your edits.', true);
+    return false;
+  }
+}
+function changed() {
+  state.dirty = true;
+  $('save').textContent = 'Saving…';
+  clearTimeout(state.timer);
+  state.timer = setTimeout(flush, 350);
+}
+function clearFilters() {
+  for (const id of ['search','reviewFilter','confidenceFilter']) $(id).value = '';
+}
+async function openDraft(file) {
+  if (!file) return;
+  const serial = ++state.loadSerial;
+  try {
+    const text = await file.text();
+    const {root, rows} = dataset(parseFile(text, file.name));
+    const key = 'video-action-reviewer:1:' + file.name + ':' + (root?.video?.sha256 || '') + ':' + await signature(text);
+    if (serial !== state.loadSerial) return;
+    if (!flush() && !confirm('Local save failed. Discard unsaved edits and open the new draft?')) return;
+    Object.assign(state, {root, name:file.name, key, base:new Map(rows.map(r => [r.action_id, r])), rows,
+      promoted:[], history:[], selected:null, view:'actions', dirty:false});
+    clearFilters();
+    notice('');
+    $('save').textContent = 'Original draft';
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved) { restore(saved); $('save').textContent = 'Saved locally'; notice('Restored local edits.'); }
+    } catch {
+      $('save').textContent = 'Local restore unavailable';
+      notice('The local save could not be read. The original draft is open.', true);
+    }
+    $('draftName').textContent = file.name;
+    render();
+    if (current()) seek(current().start_s);
+  } catch (error) {
+    if (serial === state.loadSerial) notice('Could not open draft. ' + error.message, true);
+  }
+}
+function openVideo(file) {
+  if (!file) return;
+  video.pause();
+  if (state.mediaURL) URL.revokeObjectURL(state.mediaURL);
+  state.mediaName = file.name;
+  state.mediaURL = URL.createObjectURL(file);
+  state.cursor = 0;
+  video.src = state.mediaURL;
+  $('videoName').textContent = file.name;
+  $('videoEmpty').hidden = true;
+  render();
+}
+function scopeRows() {
+  if (!state.mediaName) return state.rows;
+  const matched = state.rows.filter(r => basename(r.source_media) === basename(state.mediaName));
+  return matched.length ? matched : state.rows;
+}
+function filtered(rows) {
+  const query = $('search').value.trim().toLowerCase();
+  return rows.filter(r => (!$('reviewFilter').value || r.review_status === $('reviewFilter').value) &&
+    (!$('confidenceFilter').value || r.status === $('confidenceFilter').value) &&
+    (!query || [r.label,r.object,r.description,r.reviewer_note,r.action_id].some(s => s.toLowerCase().includes(query))));
+}
+function refreshScope() {
+  state.mediaRows = scopeRows();
+  state.visible = filtered(state.mediaRows).sort((a,b) => a.start_s - b.start_s);
+  if (!state.visible.some(r => r.action_id === state.selected)) state.selected = state.visible[0]?.action_id ?? null;
+  const fixed = hardLimit();
+  state.extent = Number.isFinite(fixed) ? fixed : Math.max(0, ...[state.mediaRows, segments(), failures()].map(group =>
+    group.reduce((high, r) => Math.max(high, Number(r.end_s ?? r.source_end_s ?? r[1]) || 0), 0)),
+    deferred().reduce((high,d) => Math.max(high, evidenceTime(d.evidence_frames?.[0]) || 0), 0));
+}
+function rollTo(id, jump = true) {
+  if (!id) return;
+  state.selected = id;
+  state.view = 'actions';
+  render();
+  if (jump && current()) seek(current().start_s);
+  $('records').querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest'});
+}
+function seek(t) {
+  state.cursor = clamp(Number(t) || 0, 0, state.extent || Infinity);
+  if (video.readyState >= 1) video.currentTime = state.cursor;
+  updateClock();
+}
+function now() { return video.readyState >= 1 ? video.currentTime : state.cursor; }
+function edit(changes) {
+  const row = current();
+  if (!row || Object.entries(changes).every(([k,v]) => row[k] === v)) return false;
+  checkpoint();
+  state.rows = state.rows.map(r => r === row ? {...r,...changes} : r);
+  changed();
+  return true;
+}
+function nextId(step, pendingOnly = false) {
+  const rows = state.visible;
+  const index = rows.findIndex(r => r.action_id === state.selected);
+  for (let n = 1; n <= rows.length; n++) {
+    const r = rows[(index + step * n + rows.length) % rows.length];
+    if (!pendingOnly || (r.review_status === 'pending' && r.action_id !== state.selected)) return r.action_id;
+  }
+}
+function decide(review_status) {
+  const row = current();
+  if (!row || state.view !== 'actions') return;
+  const advance = $('advance').checked && review_status !== 'pending' ? nextId(1, true) : null;
+  const changes = {review_status, review_required:review_status === 'pending'};
+  if (review_status === 'approved') changes.status = 'observed';
+  edit(changes);
+  if (advance) rollTo(advance);
+  else {
+    render();
+    if (row.action_id !== state.selected && current()) seek(current().start_s);
+  }
+}
+function bounds(side, value) {
+  const row = current();
+  if (!row || !Number.isFinite(value)) { renderInspector(); return; }
+  const max = Math.floor(hardLimit() * 1000) / 1000;
+  const tick = Math.min(max, Math.max(.001, ms(frame())));
+  let start_s = row.start_s, end_s = Math.min(max,row.end_s);
+  if (side === 'start') {
+    start_s = clamp(ms(value), 0, ms(max - tick));
+    if (end_s <= start_s) end_s = Math.min(max, ms(start_s + tick));
+  } else {
+    start_s = Math.min(start_s, Math.max(0, ms(max - tick)));
+    end_s = Math.min(max, ms(value));
+    if (end_s <= start_s) end_s = Math.min(max, ms(start_s + tick));
+  }
+  edit({start_s, end_s, boundary_status:'human_refined'});
+  render();
+}
+function createAction(t, length, extra = {}, promotion = null) {
+  if (!state.key) return;
+  const max = Math.floor(hardLimit() * 1000) / 1000;
+  const start_s = clamp(ms(t), 0, Math.max(0,ms(max - Math.max(.001, ms(frame())))));
+  const end_s = Math.min(max, Math.max(start_s + .001, ms(start_s + length)));
+  let id;
+  do { id = 'ACTION_' + (globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2))); }
+  while (state.rows.some(r => r.action_id === id) || state.base.has(id));
+  const row = normalize({...extra, action_id:id, start_s,end_s, review_status:'pending', boundary_status:'human_refined',
+    source_media:state.root?.video?.path || state.root?.video?.source_path || state.mediaName || current()?.source_media ||
+      state.mediaRows[0]?.source_media || '', source_fps:1/frame()}, 0, {});
+  checkpoint();
+  state.rows = [...state.rows,row];
+  if (promotion !== null) state.promoted = [...state.promoted,promotion];
+  changed();
+  clearFilters();
+  rollTo(id);
+  $('label').focus();
+}
+function promote(index) {
+  if (state.promoted.includes(index)) return;
+  const d = deferred()[index], r = d.raw_action || {};
+  const t = evidenceTime(d.evidence_frames?.[0]) ?? firstNumber(d.timestamp_s, d.timestamp_sec);
+  if (t === undefined) { notice('This observation has no evidence timestamp.', true); return; }
+  createAction(t, 1, {label:r.label, object:r.object, description:r.description, status:r.status || d.status || 'uncertain',
+    evidence_frames:list(d.evidence_frames), window_ids:d.window_id ? [d.window_id] : [], observation_refs:d.observation_ref ? [d.observation_ref] : []}, index);
+}
+function undo() {
+  const previous = state.history.pop();
+  if (!previous) return;
+  Object.assign(state,previous);
+  changed(); render();
+  if (current() && state.view === 'actions') seek(current().start_s);
+}
+function rename() {
+  const oldLabel = $('oldLabel').value, newLabel = $('newLabel').value.trim(), object = $('matchObject').value;
+  if (!newLabel || !oldLabel) { notice('Enter the current label and a new label.', true); return; }
+  const matches = state.rows.filter(r => r.label === oldLabel && (!object || r.object === object));
+  if (matches.length && newLabel !== oldLabel) {
+    const ids = new Set(matches.map(r => r.action_id));
+    checkpoint();
+    state.rows = state.rows.map(r => ids.has(r.action_id) ? {...r,label:newLabel} : r);
+    changed(); render();
+  }
+  notice('Updated ' + (newLabel === oldLabel ? 0 : matches.length) + ' matching actions.');
+}
+function canonical(r) {
+  return {id:r.action_id, source_media:r.source_media, timestamp_sec:r.start_s,
+    time:{start_sec:r.start_s, end_sec:r.end_s, source_fps:r.source_fps},
+    labels:{action:r.label, noun:r.object, narration:r.description}, object:r.object, status:r.status,
+    review_status:r.review_status, boundary_status:r.boundary_status, boxes:r.boxes, relations:r.relations};
+}
+function reviewedDraft() {
+  if (!state.root) return state.rows.map(r => ({...canonical(r), reviewer_note:r.reviewer_note, review_required:r.review_required}));
+  const out = structuredClone(state.root);
+  const pending = state.rows.filter(r => r.review_status === 'pending').length;
+  const labelKey = r => JSON.stringify([r.label, r.object]);
+  const original = new Map(list(out.action_catalog).map(entry => [labelKey(entry),entry]));
+  const catalog = new Map();
+  const actions = [], rejected_actions = [];
+  for (const r of state.rows) {
+    if (r.review_status === 'rejected') { rejected_actions.push({...r}); continue; }
+    const key = labelKey(r);
+    if (!catalog.has(key)) catalog.set(key, {...original.get(key), label_id:'LABEL_' + String(catalog.size + 1).padStart(4,'0'),
+      label:r.label, object:r.object, status:original.get(key)?.status || 'human_candidate', review_status:'approved'});
+    const entry = catalog.get(key);
+    if (r.review_status === 'pending') entry.review_status = 'pending';
+    actions.push({...r,label_id:entry.label_id});
+  }
+  return {...out, status:pending ? 'in_review' : 'human_reviewed', review_status:pending ? 'in_progress' : 'completed',
+    reviewed_at:new Date().toISOString(), review_queue_count:pending, actions,rejected_actions, action_catalog:[...catalog.values()],
+    deferred_observations:deferred().filter((_,i) => !state.promoted.includes(i))};
+}
+function cleanRecords() {
+  return state.rows.filter(r => r.review_status === 'approved' ||
+    ($('cleanFilter').value === 'observed' && r.review_status === 'pending' && r.status === 'observed'));
+}
+const csvHeaders = 'action_id,source_media,start_s,end_s,duration_s,label,object,status,review_status,boundary_status,reviewer_note,description'.split(',');
+function cleanCSV(rows) {
+  function cell(value) {
+    const text = String(value ?? '');
+    return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g,'""') + '"' : text;
+  }
+  const lines = rows.map(r => csvHeaders.map(key => cell(key === 'duration_s' ? ms(r.end_s-r.start_s) : r[key])).join(','));
+  return [csvHeaders.join(','), ...lines, ''].join('\r\n');
+}
+function download(mode) {
+  if (!state.key) return;
+  const csv = mode === 'csv';
+  const body = csv ? cleanCSV(cleanRecords()) : JSON.stringify(mode === 'reviewed' ? reviewedDraft() : cleanRecords().map(canonical),null,2);
+  const filename = state.name.replace(/\.[^.]+$/,'') + (csv ? '.clean.csv' : mode === 'reviewed' ? '.reviewed.json' : '.clean.json');
+  const a = node('a');
+  a.href = URL.createObjectURL(new Blob([body],{type:csv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8'}));
+  a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+  notice('Exported ' + filename + '.');
+}
+function colorClass(r) { return r.review_status === 'pending' ? r.status : r.review_status; }
+function renderTimeline() {
+  const area = $('timeline'), duration = state.extent || 1, lanes = [];
+  const parts = document.createDocumentFragment();
+  const width = area.clientWidth || 640;
+  function position(el, start, end) {
+    el.style.left = clamp(start / duration * 100, 0, 100) + '%';
+    el.style.width = clamp((Math.min(duration,end) - start) / duration * 100, 0, 100) + '%';
+  }
+  for (const f of failures()) {
+    const lo = firstNumber(f.start_s, f[0]), hi = firstNumber(f.end_s, f[1]);
+    if (lo === undefined || !(hi > lo)) continue;
+    const band = node('span',null,'band');
+    band.title = 'Unscanned / failed window';
+    position(band,lo,hi); parts.append(band);
+  }
+  for (const r of state.visible) {
+    let lane = lanes.findIndex(end => end <= r.start_s);
+    if (lane < 0) lane = lanes.length;
+    lanes[lane] = Math.max(r.end_s,r.start_s + 4 / width * duration) + 2 / width * duration;
+    const bar = button('',() => rollTo(r.action_id),'bar ' + colorClass(r) + (r.action_id === state.selected ? ' selected' : ''));
+    bar.title = (r.label || 'Untitled action') + ' · ' + clock(r.start_s) + ' – ' + clock(r.end_s) + ' · ' + r.review_status;
+    bar.setAttribute('aria-label',bar.title);
+    bar.tabIndex = r.action_id === state.selected ? 0 : -1;
+    bar.style.top = 6 + 14 * lane + 'px';
+    position(bar,r.start_s,r.end_s); parts.append(bar);
+  }
+  const head = node('span',null,'playhead'); head.id = 'playhead'; parts.append(head);
+  area.style.height = Math.max(40,12 + 14 * lanes.length) + 'px';
+  area.replaceChildren(parts);
+  $('failedLegend').hidden = !failures().length;
+}
+function renderQueue() {
+  const actions = state.view === 'actions';
+  const parts = document.createDocumentFragment();
+  let count = 0;
+  function item(label, time, info, click, selected, tool) {
+    const el = node('div',null,'record' + (selected ? ' selected' : ''));
+    const pick = button('',click,'pick');
+    const content = node('span');
+    content.append(node('strong',label),node('small',info));
+    pick.append(node('span',time,'time'),content);
+    if (selected) pick.setAttribute('aria-current','true');
+    el.append(pick);
+    if (tool) el.append(tool);
+    parts.append(el); count++;
+  }
+  if (actions) {
+    for (const r of state.visible) item(r.label || 'Untitled action',clock(r.start_s),
+      [r.object,r.status,r.review_status].filter(Boolean).join(' · '),() => rollTo(r.action_id),r.action_id === state.selected);
+  } else if (state.view === 'deferred') {
+    deferred().forEach((d,i) => {
+      if (state.promoted.includes(i)) return;
+      const t = evidenceTime(d.evidence_frames?.[0]) ?? firstNumber(d.timestamp_s,d.timestamp_sec);
+      item(d.raw_action?.label || 'Deferred observation',t == null ? 'No time' : clock(t),
+        [d.raw_action?.object,d.raw_action?.description,d.reason].filter(Boolean).join(' · '),
+        () => { if (t != null) seek(t); },false,button('Promote to Action',() => promote(i)));
+    });
+  } else {
+    for (const s of segments()) {
+      const lo = firstNumber(s.source_start_s,s.start_s), hi = firstNumber(s.source_end_s,s.end_s);
+      const gap = s.kind === 'unknown' && hi > lo ? button('+ Create Action in Gap',() => createAction(lo,hi-lo)) : null;
+      item(s.label || s.kind || 'Segment',clock(lo || 0),[clock(hi || 0),s.unknown_reason,s.description].filter(Boolean).join(' · '),
+        () => seek(lo),false,gap);
+    }
+  }
+  if (!count) parts.append(node('p',!state.key ? 'Open a draft to start reviewing.' : 'No matching records.','empty'));
+  $('records').replaceChildren(parts);
+  const tabs = [['actions','actionsTab','Actions',state.mediaRows.length],['deferred','deferredTab','Deferred Observations',deferred().length - state.promoted.length],
+    ['segments','segmentsTab','Timeline Segments',segments().length]];
+  for (const [view,id,label,n] of tabs) {
+    $(id).textContent = label + ' (' + n + ')';
+    $(id).setAttribute('aria-pressed',String(view === state.view));
+    $(id).hidden = view !== 'actions' && !Array.isArray(state.root?.[view === 'deferred' ? 'deferred_observations' : 'timeline_segments']);
+  }
+  $('filters').hidden = !actions;
+}
+function suggestions(id, key) {
+  const frequency = new Map();
+  if (key === 'label') for (const entry of list(state.root?.action_catalog)) if (entry.label) frequency.set(entry.label,0);
+  for (const r of state.rows) if (r[key]) frequency.set(r[key], (frequency.get(r[key]) || 0) + 1);
+  const parts = document.createDocumentFragment();
+  for (const [name] of [...frequency].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
+    const opt = node('option'); opt.value = name; parts.append(opt);
+  }
+  $(id).replaceChildren(parts);
+}
+const editorFields = {start:'start_s',end:'end_s',label:'label',object:'object',description:'description',confidence:'status',note:'reviewer_note'};
+function renderInspector() {
+  const r = state.view === 'actions' ? current() : null;
+  $('inspector').disabled = !r;
+  $('stateBadge').textContent = r?.review_status || 'No selection';
+  $('recordId').textContent = r?.action_id || '';
+  $('boundaryState').textContent = r?.boundary_status ? 'Boundary status · ' + r.boundary_status : '';
+  for (const [id,key] of Object.entries(editorFields)) $(id).value = r?.[key] ?? '';
+  if (!$('mergeDetails').open) $('oldLabel').value = r?.label || '';
+  const chips = list(r?.evidence_frames).map(evidenceTime).filter(Number.isFinite).map(t => button(Number(t).toFixed(Number.isInteger(t) ? 1 : 3).replace(/(\.\d)0+$/,'$1') + 's',() => seek(t)));
+  $('evidence').replaceChildren(...(chips.length ? chips : [node('small','No evidence frames')]));
+  $('context').textContent = [['Windows',r?.window_ids],['Merge notes',r?.merge_notes],['Warnings',r?.warnings]]
+    .filter(([,v]) => v?.length).map(([label,v]) => label + ' · ' + (Array.isArray(v) ? v.join(' · ') : v)).join('\n');
+}
+function render() {
+  refreshScope();
+  const totals = {approved:0,pending:0,rejected:0};
+  for (const r of state.rows) totals[r.review_status]++;
+  for (const [id,n] of Object.entries(totals)) $(id).textContent = n;
+  $('total').textContent = state.rows.length;
+  $('meter').max = state.rows.length || 1;
+  $('meter').value = totals.approved + totals.rejected;
+  $('percent').textContent = Math.round($('meter').value / $('meter').max * 100) + '%';
+  const matches = state.mediaName && state.mediaRows.some(r => basename(r.source_media) === basename(state.mediaName));
+  $('scope').textContent = matches ? state.mediaRows.length + ' matching this video' :
+    state.mediaName && state.rows.length ? 'No filename match · showing all records' : 'Showing all records';
+  $('scrub').max = state.extent;
+  $('duration').textContent = clock(state.extent);
+  $('undo').disabled = !state.history.length;
+  for (const id of ['reviewed','cleanJson','cleanCsv','new','reset','merge']) $(id).disabled = !state.key;
+  $('play').disabled = !state.mediaURL;
+  renderTimeline(); renderQueue(); renderInspector();
+  suggestions('labelCatalog','label'); suggestions('objectCatalog','object');
+  updateClock();
+}
+const overlayColors = {approved:'#84efb5',rejected:'#d6afb8',pending:'#a4caff'};
+function drawBoxes(r,color,size) {
+  let boxes = r.boxes;
+  if (!Array.isArray(boxes) || (boxes.length === 4 && boxes.every(v => Number.isFinite(Number(v))))) boxes = [boxes];
+  const centers = new Map();
+  for (const [index,b] of boxes.entries()) {
+    if (!b || typeof b !== 'object') continue;
+    const rect = Array.isArray(b) ? b : b.xywh || b.bbox || b.box || [b.x ?? b.left,b.y ?? b.top,b.width ?? b.w,b.height ?? b.h];
+    if (!Array.isArray(rect)) continue;
+    const [x,y,w,h] = rect.map(Number);
+    if (![x,y,w,h].every(Number.isFinite)) continue;
+    ctx.strokeStyle = color; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle = color; ctx.fillText(String(b.label || b.category || ''),x,Math.max(size,y-2));
+    centers.set(String(b.id ?? b.track_id ?? index+1),[x+w/2,y+h/2]);
+  }
+  for (const rel of list(r.relations)) {
+    if (!rel) continue;
+    const a = centers.get(String(rel.from ?? rel.hand ?? rel.subject)), b = centers.get(String(rel.to ?? rel.obj ?? rel.object));
+    if (!a || !b) continue;
+    ctx.strokeStyle = '#ffda77'; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+    ctx.fillStyle = '#ffda77'; ctx.fillText(String(rel.label || rel.relation || rel.type || 'Relation'),(a[0]+b[0])/2,(a[1]+b[1])/2);
+  }
+}
+function drawOverlay(t) {
+  if (!video.videoWidth) return;
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  }
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const active = state.mediaRows.filter(r => r.start_s <= t && t < r.end_s && (!$('hideRejected').checked || r.review_status !== 'rejected'));
+  const size = Math.max(15,Math.round(canvas.width / 62));
+  ctx.font = size + 'px system-ui'; ctx.lineWidth = Math.max(2,size/9);
+  active.forEach(r => drawBoxes(r,overlayColors[r.review_status],size));
+  for (const [i,r] of active.entries()) {
+    const y = 8 + i * (size+10);
+    const text = r.review_status + '  ·  ' + (r.label || 'Untitled action');
+    ctx.fillStyle = 'rgba(13,24,35,.88)';
+    ctx.fillRect(7,y,Math.min(canvas.width-14,ctx.measureText(text).width+18),size+7);
+    ctx.fillStyle = overlayColors[r.review_status]; ctx.fillText(text,15,y+size,canvas.width-30);
+  }
+}
+function updateClock() {
+  const t = now();
+  $('clock').textContent = clock(t);
+  $('scrub').value = t;
+  const head = $('playhead');
+  if (head) head.style.left = clamp(t/(state.extent || 1)*100,0,100) + '%';
+  drawOverlay(t);
+}
+function checkLoop() {
+  const r = current();
+  if ($('loop').checked && state.view === 'actions' && r && !video.seeking && !video.paused &&
+      (video.currentTime >= r.end_s || video.currentTime < r.start_s)) seek(r.start_s);
+}
+function tick() {
+  state.raf = 0;
+  checkLoop(); updateClock();
+  if (!video.paused && !video.ended) state.raf = requestAnimationFrame(tick);
+}
+function playPause() {
+  if (!state.mediaURL) return;
+  if (!video.paused) { video.pause(); return; }
+  const r = current();
+  if ($('loop').checked && r && state.view === 'actions' && (now() < r.start_s || now() >= r.end_s)) seek(r.start_s);
+  video.play().catch(() => notice('Playback could not start. Check the video format.',true));
+}
+for (const side of ['start','end']) {
+  const key = side + '_s';
+  for (const [text,delta] of [['−1f',() => -frame()],['+1f',frame],['−0.5s',() => -.5],['+0.5s',() => .5]]) {
+    $(side+'Tools').append(button(text,() => { if (current()) bounds(side,current()[key] + delta()); }));
+  }
+  $(side+'Tools').append(button('Seek',() => { if (current()) seek(current()[key]); }));
+  $(side).onchange = () => bounds(side,$(side).valueAsNumber);
+}
+for (const [id,key] of Object.entries(editorFields).filter(([id]) => !['start','end'].includes(id))) {
+  const input = $(id);
+  let editingId = null;
+  input.onblur = () => { editingId = null; };
+  input.oninput = () => {
+    const row = current();
+    if (!row || row[key] === input.value) return;
+    if (editingId !== row.action_id || id === 'confidence') checkpoint();
+    editingId = row.action_id;
+    state.rows = state.rows.map(r => r === row ? {...r,[key]:input.value} : r);
+    changed();
+    state.mediaRows = scopeRows();
+    state.visible = filtered(state.mediaRows).sort((a,b) => a.start_s-b.start_s);
+    renderTimeline(); renderQueue(); updateClock();
+    suggestions('labelCatalog','label'); suggestions('objectCatalog','object');
+    $('undo').disabled = false;
+    if (id === 'label' && !$('mergeDetails').open) $('oldLabel').value = input.value;
+  };
+}
+const commands = {
+  play:playPause, backSec:() => seek(now()-1), nextSec:() => seek(now()+1),
+  backFrame:() => seek(now()-frame()), nextFrame:() => seek(now()+frame()),
+  approve:() => decide('approved'), reject:() => decide('rejected'), undecide:() => decide('pending'),
+  prev:() => rollTo(nextId(-1)), next:() => rollTo(nextId(1)), nextPending:() => rollTo(nextId(1,true)),
+  setStart:() => bounds('start',now()), setEnd:() => bounds('end',now()),
+  new:() => createAction(now(),1.5), undo, merge:rename,
+  remove:() => {
+    const r = current(); if (!r) return;
+    checkpoint(); state.rows = state.rows.filter(row => row !== r); changed(); render();
+    if (current()) seek(current().start_s);
+  },
+  reset:() => {
+    if (!confirm('Reset all edits to this draft and clear its local save?')) return;
+    clearTimeout(state.timer);
+    try { localStorage.removeItem(state.key); } catch { notice('The browser could not clear this local save.',true); return; }
+    Object.assign(state,{rows:[...state.base.values()], history:[], promoted:[], selected:null, view:'actions', dirty:false});
+    clearFilters(); render(); if (current()) seek(current().start_s);
+    $('save').textContent = 'Original draft'; notice('All edits reset.');
+  },
+  reviewed:() => download('reviewed'), cleanJson:() => download('json'), cleanCsv:() => download('csv')
+};
+for (const [id,run] of Object.entries(commands)) $(id).onclick = run;
+for (const [id,view] of [['actionsTab','actions'],['deferredTab','deferred'],['segmentsTab','segments']]) {
+  $(id).onclick = () => { state.view = view; render(); };
+}
+$('search').oninput = render;
+$('reviewFilter').onchange = $('confidenceFilter').onchange = render;
+$('speed').onchange = () => { video.playbackRate = Number($('speed').value); };
+$('loop').onchange = checkLoop;
+$('hideRejected').onchange = updateClock;
+$('scrub').oninput = () => seek(Number($('scrub').value));
+$('videoFile').onchange = e => { openVideo(e.target.files[0]); e.target.value = ''; };
+$('draftFile').onchange = e => { const opened = openDraft(e.target.files[0]); e.target.value = ''; return opened; };
+document.addEventListener('dragover',e => e.preventDefault());
+document.addEventListener('drop',e => {
+  e.preventDefault();
+  for (const file of e.dataTransfer.files) {
+    if (/\.(jsonl?|csv|tsv)$/i.test(file.name)) openDraft(file);
+    else if (file.type.startsWith('video/') || /\.(mp4|m4v|webm|mov|mkv|ogv)$/i.test(file.name)) openVideo(file);
+    else notice('Choose a video, JSON, JSONL, CSV, or TSV file.',true);
+  }
+});
+video.onloadedmetadata = () => { render(); seek(current()?.start_s ?? state.cursor); video.playbackRate = Number($('speed').value); };
+video.onerror = () => { $('videoEmpty').hidden = false; $('videoEmpty').textContent = 'This video could not be decoded.'; notice('Try a video format supported by your browser.',true); };
+video.ontimeupdate = () => { checkLoop(); updateClock(); };
+video.onseeked = updateClock;
+video.onplay = () => {
+  $('play').textContent = 'Pause';
+  if (!state.raf) state.raf = requestAnimationFrame(tick);
+};
+video.onpause = () => { $('play').textContent = 'Play'; cancelAnimationFrame(state.raf); state.raf = 0; updateClock(); };
+video.onended = () => {
+  if ($('loop').checked && current() && state.view === 'actions') { seek(current().start_s); video.play().catch(() => {}); }
+};
+const shortcuts = {' ':'play',',':'backFrame','.':'nextFrame',arrowleft:'backSec',arrowright:'nextSec',
+  a:'approve',r:'reject',u:'undecide',j:'prev',k:'next',n:'nextPending',c:'new','[':'setStart',']':'setEnd',l:'loop'};
+document.addEventListener('keydown',e => {
+  if (e.defaultPrevented || e.isComposing || e.altKey || e.target?.closest?.('input,textarea,select') || e.target?.isContentEditable) return;
+  const key = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) {
+    if (key === 'z' && !e.shiftKey && state.history.length) { e.preventDefault(); undo(); }
+    return;
+  }
+  const id = shortcuts[key];
+  if (!id || $(id).disabled || (state.view !== 'actions' && ['approve','reject','undecide','prev','next','nextPending','setStart','setEnd'].includes(id))) return;
+  e.preventDefault();
+  if (e.repeat && !['backFrame','nextFrame','backSec','nextSec'].includes(id)) return;
+  if (id === 'loop') { $('loop').checked = !$('loop').checked; checkLoop(); }
+  else commands[id]();
+});
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',() => { if (document.hidden) flush(); });
+window.addEventListener('resize',() => { renderTimeline(); updateClock(); });
+render();
+</script>
+</body>
+</html>
