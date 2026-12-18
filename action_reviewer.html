@@ -294,6 +294,28 @@ kbd {
 }
 .header-tools {
   gap: 5px;
+  flex-wrap: wrap;
+}
+.language-switch {
+  display: flex;
+  padding: 2px;
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-canvas);
+}
+.language-switch button {
+  min-height: 25px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sub);
+}
+.language-switch button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--bg-elevated);
 }
 .icon-only {
   padding: 6px;
@@ -927,6 +949,7 @@ button.drop-card:hover {
 .filters {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 5px;
 }
 .filters > i {
@@ -1084,8 +1107,40 @@ fieldset {
   grid-template-columns: 1fr 1fr;
   gap: 9px;
 }
-.formgrid > div {
+.formgrid > div,
+.formgrid > label {
   min-width: 0;
+}
+.field input,
+.field textarea,
+.field select {
+  min-width: 0;
+  width: 100%;
+}
+.language-ref {
+  color: var(--sub);
+  font-size: 10px;
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+.sync-banner {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 9px;
+  padding: 6px 8px;
+  border: 1px solid #f59e0b55;
+  border-radius: 6px;
+  background: #f59e0b15;
+  color: var(--warm);
+  font-size: 11px;
+}
+.sync-banner button {
+  min-height: 24px;
+  font-size: 11px;
+}
+.sync-chip {
+  color: var(--warm);
+  background: #f59e0b18;
 }
 .field {
   display: grid;
@@ -1539,7 +1594,10 @@ dialog footer {
   </div>
   <div class="header-tools">
     <span class="save" id="save" role="status">Local workspace</span
-    ><button id="demoTop" data-icon="play">Try Live Demo</button
+    ><div class="language-switch" role="group" aria-label="Display language">
+      <button id="langZh" aria-pressed="false" lang="zh">中文</button>
+      <button id="langEn" aria-pressed="true">EN</button>
+    </div><button id="demoTop" data-icon="play">Try Live Demo</button
     ><button
       id="paletteOpen"
       data-icon="command"
@@ -1716,6 +1774,9 @@ dialog footer {
               <option value="">All confidence</option>
               <option>observed</option>
               <option>uncertain</option></select
+            ><select id="syncFilter" aria-label="English sync status">
+              <option value="">All sync</option>
+              <option value="needed">Needs EN sync</option></select
             ><button id="clear" hidden>Clear</button>
           </div>
           <div class="records" id="records"></div>
@@ -1728,6 +1789,9 @@ dialog footer {
         </div>
         <small id="recordId" class="mono"></small>
         <fieldset id="inspector">
+          <div id="syncBanner" class="row sync-banner" hidden>
+            <span id="syncStatus"></span><button id="editEn">Edit EN</button>
+          </div>
           <div class="section stack">
             <div class="row decisions">
               <button id="approve" data-icon="check" class="good">Approve <kbd>A</kbd></button
@@ -1759,18 +1823,25 @@ dialog footer {
             <small id="boundaryState"></small>
           </div>
           <div class="section formgrid">
-            <label class="field full">Action label<input id="label" list="labelCatalog" /></label
-            ><datalist id="labelCatalog"></datalist
-            ><label class="field">Target object<input id="object" list="objectCatalog" /></label
-            ><datalist id="objectCatalog"></datalist
-            ><label class="field"
-              >Confidence<select id="confidence">
-                <option>observed</option>
-                <option>uncertain</option>
-              </select></label
-            ><label class="field full"
-              >Description / Evidence notes<textarea id="description" rows="2"></textarea></label
-            ><label class="field full">Reviewer note<input id="note" /></label>
+            <label class="field full">Action label<input id="label" list="labelCatalog" />
+              <small id="labelRef" class="language-ref" hidden></small></label>
+            <datalist id="labelCatalog"></datalist>
+            <label class="field">Atomic action<input id="action" list="actionCatalog" />
+              <small id="actionRef" class="language-ref" hidden></small></label>
+            <datalist id="actionCatalog"></datalist>
+            <label class="field">Target object<input id="object" list="objectCatalog" />
+              <small id="objectRef" class="language-ref" hidden></small></label>
+            <datalist id="objectCatalog"></datalist>
+            <label class="field">Operating tool<input id="tool" list="toolCatalog" placeholder="Bare hand (empty = null)" />
+              <small id="toolRef" class="language-ref" hidden></small></label>
+            <datalist id="toolCatalog"></datalist>
+            <label class="field">Confidence<select id="confidence">
+              <option>observed</option>
+              <option>uncertain</option>
+            </select></label>
+            <label class="field full">Description / Evidence notes<textarea id="description" rows="2"></textarea>
+              <small id="descriptionRef" class="language-ref" hidden></small></label>
+            <label class="field full">Reviewer note<input id="note" /></label>
           </div>
           <div class="section stack">
             <h3>Evidence &amp; context</h3>
@@ -1835,7 +1906,7 @@ dialog footer {
   <div id="shortcutList"></div>
 </dialog>
 <script type="application/json" id="demoData">
-{"schema_version":"machine-draft-0.2","annotation_mode":"discovery","status":"machine_draft","review_status":"pending","video":{"path":"bench_assembly.mp4","source_path":"bench_assembly.mp4","duration_s":16,"width":1920,"height":1080,"source_frame_rate":30},"actions":[{"action_id":"ACTION_0001","label_id":"LABEL_0001","label":"Pick up board","object":"Controller board","description":"Fingers lift the board clear of the tray.","start_s":0,"end_s":2.5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00000","timestamp_s":0},{"frame_id":"frame-00060","timestamp_s":2.0}],"window_ids":["window-01"]},{"action_id":"ACTION_0002","label_id":"LABEL_0002","label":"Seat board","object":"Fixture","description":"The board rests against both fixture stops.","start_s":2.5,"end_s":5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00075","timestamp_s":2.5},{"frame_id":"frame-00135","timestamp_s":4.5}],"window_ids":["window-01"]},{"action_id":"ACTION_0003","label_id":"LABEL_0003","label":"Align connector","object":"Ribbon cable","description":"The cable tip approaches the socket. The latch is partly hidden.","start_s":5,"end_s":6.5,"status":"uncertain","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00150","timestamp_s":5},{"frame_id":"frame-00180","timestamp_s":6.0}],"window_ids":["window-01"],"warnings":["Socket visibility is limited."],"merge_notes":["Kept separate from the following insertion."]},{"action_id":"ACTION_0004","label_id":"LABEL_0004","label":"Insert cable","object":"Ribbon cable","description":"The blue stiffener slides into the socket.","start_s":6.5,"end_s":8,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00195","timestamp_s":6.5},{"frame_id":"frame-00225","timestamp_s":7.5}],"window_ids":["window-01"]},{"action_id":"ACTION_0005","label_id":"LABEL_0005","label":"Close latch","object":"Connector latch","description":"The fingertip covers the latch during its downward motion.","start_s":10,"end_s":11,"status":"uncertain","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00300","timestamp_s":10},{"frame_id":"frame-00315","timestamp_s":10.5}],"window_ids":["window-03"]},{"action_id":"ACTION_0006","label_id":"LABEL_0006","label":"Inspect joint","object":"Ribbon cable","description":"The operator tilts the fixture to inspect the seated cable.","start_s":11,"end_s":13.5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00330","timestamp_s":11},{"frame_id":"frame-00390","timestamp_s":13.0}],"window_ids":["window-03"]},{"action_id":"ACTION_0007","label_id":"LABEL_0001","label":"Pick up board","object":"Controller board","description":"The assembled board is lifted from the fixture.","start_s":13.5,"end_s":16,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00405","timestamp_s":13.5},{"frame_id":"frame-00465","timestamp_s":15.5}],"window_ids":["window-03"]}],"action_catalog":[{"label_id":"LABEL_0001","label":"Pick up board","object":"Controller board","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0002","label":"Seat board","object":"Fixture","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0003","label":"Align connector","object":"Ribbon cable","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0004","label":"Insert cable","object":"Ribbon cable","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0005","label":"Close latch","object":"Connector latch","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0006","label":"Inspect joint","object":"Ribbon cable","status":"machine_candidate","review_status":"pending"}],"timeline_segments":[{"kind":"action","action_id":"ACTION_0001","label_id":"LABEL_0001","label":"Pick up board","source_start_s":0,"source_end_s":2.5,"duration_s":2.5,"description":"Fingers lift the board clear of the tray.","segment_id":"TIMELINE_0001","order":1},{"kind":"action","action_id":"ACTION_0002","label_id":"LABEL_0002","label":"Seat board","source_start_s":2.5,"source_end_s":5,"duration_s":2.5,"description":"The board rests against both fixture stops.","segment_id":"TIMELINE_0002","order":2},{"kind":"action","action_id":"ACTION_0003","label_id":"LABEL_0003","label":"Align connector","source_start_s":5,"source_end_s":6.5,"duration_s":1.5,"description":"The cable tip approaches the socket. The latch is partly hidden.","segment_id":"TIMELINE_0003","order":3},{"kind":"action","action_id":"ACTION_0004","label_id":"LABEL_0004","label":"Insert cable","source_start_s":6.5,"source_end_s":8,"duration_s":1.5,"description":"The blue stiffener slides into the socket.","segment_id":"TIMELINE_0004","order":4},{"kind":"unknown","source_start_s":8,"source_end_s":10,"duration_s":2,"unknown_reason":"failed_scan","description":"The scan did not establish what happened in this window.","segment_id":"TIMELINE_0005","order":5},{"kind":"action","action_id":"ACTION_0005","label_id":"LABEL_0005","label":"Close latch","source_start_s":10,"source_end_s":11,"duration_s":1,"description":"The fingertip covers the latch during its downward motion.","segment_id":"TIMELINE_0006","order":6},{"kind":"action","action_id":"ACTION_0006","label_id":"LABEL_0006","label":"Inspect joint","source_start_s":11,"source_end_s":13.5,"duration_s":2.5,"description":"The operator tilts the fixture to inspect the seated cable.","segment_id":"TIMELINE_0007","order":7},{"kind":"action","action_id":"ACTION_0007","label_id":"LABEL_0001","label":"Pick up board","source_start_s":13.5,"source_end_s":16,"duration_s":2.5,"description":"The assembled board is lifted from the fixture.","segment_id":"TIMELINE_0008","order":8}],"failed_stages":[{"stage":"discovery_scan","window_id":"window-02","start_s":8,"end_s":10,"error":"No usable frames returned."}],"deferred_observations":[{"candidate_index":1,"window_id":"window-01","reason":"Only one frame supports this observation.","raw_action":{"label":"Touch latch","object":"Connector latch","description":"A fingertip touches the latch in one frame.","status":"uncertain"},"evidence_frames":[{"frame_id":"frame-00165","timestamp_s":5.5}],"status":"uncertain","review_status":"pending"},{"candidate_index":2,"window_id":"window-03","reason":"Only one frame supports this observation.","raw_action":{"label":"Point at joint","object":"Ribbon cable","description":"One frame suggests the operator points at the joint.","status":"uncertain"},"evidence_frames":[{"frame_id":"frame-00360","timestamp_s":12}],"status":"uncertain","review_status":"pending"}],"scan_coverage":{"source_duration_s":16,"scanned_intervals_s":[[0,8],[10,16]],"scanned_seconds":14,"full_video_scanned":false},"limitations":["Synthetic review example. The middle scan window contains no usable observations."],"review_queue_count":7}
+{"schema_version":"machine-draft-0.2","annotation_mode":"discovery","status":"machine_draft","review_status":"pending","video":{"path":"bench_assembly.mp4","source_path":"bench_assembly.mp4","duration_s":16,"width":1920,"height":1080,"source_frame_rate":30},"actions":[{"action_id":"ACTION_0001","label_id":"LABEL_0001","label":"Pick up board","action":"pick up","object":"Controller board","tool":"Precision gripper","description":"The gripper lifts the board clear of the tray.","label_zh":"拿起电路板","action_zh":"拿起","object_zh":"控制板","tool_zh":"精密夹爪","description_zh":"夹爪将控制板从托盘中提起。","start_s":0,"end_s":2.5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00000","timestamp_s":0},{"frame_id":"frame-00060","timestamp_s":2.0}],"window_ids":["window-01"]},{"action_id":"ACTION_0002","label_id":"LABEL_0002","label":"Seat board","action":"seat","object":"Fixture","tool":"Precision gripper","description":"The board rests against both fixture stops.","label_zh":"放置电路板","action_zh":"放置","object_zh":"夹具","tool_zh":"精密夹爪","description_zh":"电路板紧靠夹具的两侧限位。","start_s":2.5,"end_s":5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00075","timestamp_s":2.5},{"frame_id":"frame-00135","timestamp_s":4.5}],"window_ids":["window-01"]},{"action_id":"ACTION_0003","label_id":"LABEL_0003","label":"Align connector","action":"align","object":"Ribbon cable","tool":null,"description":"The cable tip approaches the socket. The latch is partly hidden.","label_zh":"对准连接器","action_zh":"对准","object_zh":"柔性排线","tool_zh":null,"description_zh":"排线尖端靠近插座，卡扣部分被遮挡。","start_s":5,"end_s":6.5,"status":"uncertain","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00150","timestamp_s":5},{"frame_id":"frame-00180","timestamp_s":6.0}],"window_ids":["window-01"],"warnings":["Socket visibility is limited."],"merge_notes":["Kept separate from the following insertion."]},{"action_id":"ACTION_0004","label_id":"LABEL_0004","label":"Insert cable","action":"insert","object":"Ribbon cable","tool":null,"description":"The blue stiffener slides into the socket.","label_zh":"插入排线","action_zh":"插入","object_zh":"柔性排线","tool_zh":null,"description_zh":"蓝色加强片滑入插座。","start_s":6.5,"end_s":8,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00195","timestamp_s":6.5},{"frame_id":"frame-00225","timestamp_s":7.5}],"window_ids":["window-01"]},{"action_id":"ACTION_0005","label_id":"LABEL_0005","label":"Close latch","action":"close","object":"Connector latch","tool":null,"description":"The fingertip covers the latch during its downward motion.","label_zh":"合上卡扣","action_zh":"合上","object_zh":"连接器卡扣","tool_zh":null,"description_zh":"指尖遮挡向下运动的卡扣。","start_s":10,"end_s":11,"status":"uncertain","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00300","timestamp_s":10},{"frame_id":"frame-00315","timestamp_s":10.5}],"window_ids":["window-03"]},{"action_id":"ACTION_0006","label_id":"LABEL_0006","label":"Inspect joint","action":"inspect","object":"Ribbon cable","tool":null,"description":"The operator tilts the fixture to inspect the seated cable.","label_zh":"检查接头","action_zh":"检查","object_zh":"柔性排线","tool_zh":null,"description_zh":"操作者倾斜夹具，检查排线是否就位。","start_s":11,"end_s":13.5,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00330","timestamp_s":11},{"frame_id":"frame-00390","timestamp_s":13.0}],"window_ids":["window-03"]},{"action_id":"ACTION_0007","label_id":"LABEL_0001","label":"Pick up board","action":"pick up","object":"Controller board","tool":"Precision gripper","description":"The gripper lifts the assembled board from the fixture.","label_zh":"拿起电路板","action_zh":"拿起","object_zh":"控制板","tool_zh":"精密夹爪","description_zh":"夹爪将组装好的电路板从夹具中提起。","start_s":13.5,"end_s":16,"status":"observed","boundary_status":"coarse_sampled","review_status":"pending","review_required":true,"evidence_frames":[{"frame_id":"frame-00405","timestamp_s":13.5},{"frame_id":"frame-00465","timestamp_s":15.5}],"window_ids":["window-03"]}],"action_catalog":[{"label_id":"LABEL_0001","label":"Pick up board","action":"pick up","object":"Controller board","tool":"Precision gripper","description":"The gripper lifts the controller board.","label_zh":"拿起电路板","action_zh":"拿起","object_zh":"控制板","tool_zh":"精密夹爪","description_zh":"夹爪提起控制板。","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0002","label":"Seat board","action":"seat","object":"Fixture","tool":"Precision gripper","description":"The board rests against both fixture stops.","label_zh":"放置电路板","action_zh":"放置","object_zh":"夹具","tool_zh":"精密夹爪","description_zh":"电路板紧靠夹具的两侧限位。","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0003","label":"Align connector","action":"align","object":"Ribbon cable","tool":null,"description":"The cable tip approaches the socket. The latch is partly hidden.","label_zh":"对准连接器","action_zh":"对准","object_zh":"柔性排线","tool_zh":null,"description_zh":"排线尖端靠近插座，卡扣部分被遮挡。","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0004","label":"Insert cable","action":"insert","object":"Ribbon cable","tool":null,"description":"The blue stiffener slides into the socket.","label_zh":"插入排线","action_zh":"插入","object_zh":"柔性排线","tool_zh":null,"description_zh":"蓝色加强片滑入插座。","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0005","label":"Close latch","action":"close","object":"Connector latch","tool":null,"description":"The fingertip covers the latch during its downward motion.","label_zh":"合上卡扣","action_zh":"合上","object_zh":"连接器卡扣","tool_zh":null,"description_zh":"指尖遮挡向下运动的卡扣。","status":"machine_candidate","review_status":"pending"},{"label_id":"LABEL_0006","label":"Inspect joint","action":"inspect","object":"Ribbon cable","tool":null,"description":"The operator tilts the fixture to inspect the seated cable.","label_zh":"检查接头","action_zh":"检查","object_zh":"柔性排线","tool_zh":null,"description_zh":"操作者倾斜夹具，检查排线是否就位。","status":"machine_candidate","review_status":"pending"}],"timeline_segments":[{"kind":"action","action_id":"ACTION_0001","label_id":"LABEL_0001","label":"Pick up board","action":"pick up","object":"Controller board","tool":"Precision gripper","description":"The gripper lifts the board clear of the tray.","label_zh":"拿起电路板","action_zh":"拿起","object_zh":"控制板","tool_zh":"精密夹爪","description_zh":"夹爪将控制板从托盘中提起。","source_start_s":0,"source_end_s":2.5,"duration_s":2.5,"segment_id":"TIMELINE_0001","order":1},{"kind":"action","action_id":"ACTION_0002","label_id":"LABEL_0002","label":"Seat board","action":"seat","object":"Fixture","tool":"Precision gripper","description":"The board rests against both fixture stops.","label_zh":"放置电路板","action_zh":"放置","object_zh":"夹具","tool_zh":"精密夹爪","description_zh":"电路板紧靠夹具的两侧限位。","source_start_s":2.5,"source_end_s":5,"duration_s":2.5,"segment_id":"TIMELINE_0002","order":2},{"kind":"action","action_id":"ACTION_0003","label_id":"LABEL_0003","label":"Align connector","action":"align","object":"Ribbon cable","tool":null,"description":"The cable tip approaches the socket. The latch is partly hidden.","label_zh":"对准连接器","action_zh":"对准","object_zh":"柔性排线","tool_zh":null,"description_zh":"排线尖端靠近插座，卡扣部分被遮挡。","source_start_s":5,"source_end_s":6.5,"duration_s":1.5,"segment_id":"TIMELINE_0003","order":3},{"kind":"action","action_id":"ACTION_0004","label_id":"LABEL_0004","label":"Insert cable","action":"insert","object":"Ribbon cable","tool":null,"description":"The blue stiffener slides into the socket.","label_zh":"插入排线","action_zh":"插入","object_zh":"柔性排线","tool_zh":null,"description_zh":"蓝色加强片滑入插座。","source_start_s":6.5,"source_end_s":8,"duration_s":1.5,"segment_id":"TIMELINE_0004","order":4},{"kind":"unknown","source_start_s":8,"source_end_s":10,"duration_s":2,"unknown_reason":"failed_scan","segment_id":"TIMELINE_0005","order":5,"label":"","action":"","object":"","tool":null,"description":"The scan did not establish what happened in this window.","label_zh":"","action_zh":"","object_zh":"","tool_zh":null,"description_zh":"扫描未能确定这个时间段内发生的动作。"},{"kind":"action","action_id":"ACTION_0005","label_id":"LABEL_0005","label":"Close latch","action":"close","object":"Connector latch","tool":null,"description":"The fingertip covers the latch during its downward motion.","label_zh":"合上卡扣","action_zh":"合上","object_zh":"连接器卡扣","tool_zh":null,"description_zh":"指尖遮挡向下运动的卡扣。","source_start_s":10,"source_end_s":11,"duration_s":1,"segment_id":"TIMELINE_0006","order":6},{"kind":"action","action_id":"ACTION_0006","label_id":"LABEL_0006","label":"Inspect joint","action":"inspect","object":"Ribbon cable","tool":null,"description":"The operator tilts the fixture to inspect the seated cable.","label_zh":"检查接头","action_zh":"检查","object_zh":"柔性排线","tool_zh":null,"description_zh":"操作者倾斜夹具，检查排线是否就位。","source_start_s":11,"source_end_s":13.5,"duration_s":2.5,"segment_id":"TIMELINE_0007","order":7},{"kind":"action","action_id":"ACTION_0007","label_id":"LABEL_0001","label":"Pick up board","action":"pick up","object":"Controller board","tool":"Precision gripper","description":"The gripper lifts the assembled board from the fixture.","label_zh":"拿起电路板","action_zh":"拿起","object_zh":"控制板","tool_zh":"精密夹爪","description_zh":"夹爪将组装好的电路板从夹具中提起。","source_start_s":13.5,"source_end_s":16,"duration_s":2.5,"segment_id":"TIMELINE_0008","order":8}],"failed_stages":[{"stage":"discovery_scan","window_id":"window-02","start_s":8,"end_s":10,"error":"No usable frames returned."}],"deferred_observations":[{"candidate_index":1,"window_id":"window-01","reason":"Only one frame supports this observation.","raw_action":{"label":"Touch latch","action":"touch","object":"Connector latch","tool":null,"description":"A fingertip touches the latch in one frame.","label_zh":"触碰卡扣","action_zh":"触碰","object_zh":"连接器卡扣","tool_zh":null,"description_zh":"一帧画面中指尖触碰了卡扣。","status":"uncertain"},"evidence_frames":[{"frame_id":"frame-00165","timestamp_s":5.5}],"status":"uncertain","review_status":"pending"},{"candidate_index":2,"window_id":"window-03","reason":"Only one frame supports this observation.","raw_action":{"label":"Point at joint","action":"point at","object":"Ribbon cable","tool":null,"description":"One frame suggests the operator points at the joint.","label_zh":"指向接头","action_zh":"指向","object_zh":"柔性排线","tool_zh":null,"description_zh":"一帧画面提示操作者指向接头。","status":"uncertain"},"evidence_frames":[{"frame_id":"frame-00360","timestamp_s":12}],"status":"uncertain","review_status":"pending"}],"scan_coverage":{"source_duration_s":16,"scanned_intervals_s":[[0,8],[10,16]],"scanned_seconds":14,"full_video_scanned":false},"limitations":["Synthetic review example. The middle scan window contains no usable observations."],"review_queue_count":7}
 </script>
 <script>
 'use strict';
@@ -1844,6 +1915,26 @@ const video = $('video');
 const canvas = $('overlay');
 const ctx = canvas.getContext('2d');
 const list = value => Array.isArray(value) ? value : [];
+const TEXT_FIELDS = ['label', 'action', 'object', 'tool', 'description'];
+const ZH_FIELDS = TEXT_FIELDS.map(field => field + '_zh');
+const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+const hasZhField = (row, field) => row[field + '_zh'] !== undefined;
+const hasBilingual = row => TEXT_FIELDS.some(field => hasZhField(row, field));
+const hasExplicitLabel = raw => raw.label !== undefined || raw.labels?.action !== undefined || typeof raw.labels === 'string';
+const hasActionProp = raw => (hasExplicitLabel(raw) && raw.action !== undefined) || raw.labels?.verb !== undefined || raw.verb !== undefined;
+const hasToolProp = raw => 'tool' in raw || (raw.labels && typeof raw.labels === 'object' && 'tool' in raw.labels);
+const hasSyncMetadata = raw => hasOwn(raw, 'needs_en_sync') || hasOwn(raw, 'en_sync_fields');
+const needsSync = row => Boolean(row.needs_en_sync) || list(row.en_sync_fields).length > 0;
+function normalizeNullableText(v) {
+  return v === null || v === undefined || String(v).trim() === '' ? null : String(v);
+}
+function sameValue(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && a.length !== b.length) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => hasOwn(b, key) && sameValue(a[key], b[key]));
+}
 const basename = value => String(value || '').split(/[\\/]/).pop().toLowerCase();
 const ms = value => Math.round(value * 1000) / 1000;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
@@ -1893,9 +1984,52 @@ function notice(message, error = false, undoEntry = null) {
 const state = {
   root:null, name:'', key:'', base:new Map(), rows:[], promoted:[], history:[],
   selected:null, view:'actions', mediaName:'', mediaURL:'', cursor:0, mediaRows:[],
-  visible:[], extent:0, dirty:false, timer:0, raf:0, loadSerial:0, demo:false, demoPlaying:false, lastTick:0, allMedia:false
+  visible:[], extent:0, dirty:false, timer:0, raf:0, loadSerial:0, demo:false, demoPlaying:false, lastTick:0, allMedia:false,
+  lang:'en', draftHasStructured:{action:false, tool:false}, draftHasBilingual:false, draftHasSyncMetadata:false
 };
 const current = () => state.rows.find(r => r.action_id === state.selected);
+const usesAction = () => state.draftHasStructured.action || state.rows.some(r => r.action !== '' || hasZhField(r,'action'));
+const usesTool = () => state.draftHasStructured.tool || state.rows.some(r => r.tool !== null || hasZhField(r,'tool'));
+const usesBilingual = () => state.draftHasBilingual || state.rows.some(hasBilingual);
+const includesSync = () => usesBilingual() || state.draftHasSyncMetadata || state.rows.some(needsSync);
+function displayField(row, field) {
+  if (!row) return '';
+  if (state.lang === 'zh' && hasZhField(row, field)) return row[field + '_zh'];
+  return field === 'tool' ? row.tool ?? '' : row[field] ?? '';
+}
+function refField(row, field) {
+  if (!row) return '';
+  if (state.lang === 'en') {
+    if (!hasZhField(row, field)) return '';
+    return '中文: ' + (field === 'tool' && row.tool_zh === null ? '徒手 (null)' : row[field + '_zh']);
+  }
+  const value = row[field];
+  const needsFieldSync = list(row.en_sync_fields).includes(field);
+  if (field === 'tool' && value == null && (usesTool() || usesBilingual()))
+    return 'EN: null (bare hand)' + (needsFieldSync ? ' · sync needed' : '');
+  if (!value && needsFieldSync) return 'EN: (not synced yet)';
+  if (!needsFieldSync && (value == null || value === '')) return '';
+  return 'EN: ' + (value ?? '');
+}
+function applyTextChange(row, field, rawValue, lang) {
+  const val = field === 'tool' ? normalizeNullableText(rawValue) : String(rawValue);
+  const synced = {...row._zh_synced};
+  const dirty = new Set(list(row.en_sync_fields));
+  const zhKey = field + '_zh';
+  if (lang === 'zh') {
+    const empty = field === 'tool' ? null : '';
+    if (hasOwn(synced, field) && synced[field] === val) dirty.delete(field);
+    else if (!hasOwn(synced, field) && !state.base.has(row.action_id) && val === empty && (row[field] ?? empty) === empty) dirty.delete(field);
+    else dirty.add(field);
+    return {...row, [zhKey]:val, en_sync_fields:[...dirty].sort(), needs_en_sync:dirty.size > 0, _zh_synced:synced};
+  }
+  dirty.delete(field);
+  if (hasZhField(row, field)) synced[field] = row[zhKey];
+  return {...row, [field]:val, en_sync_fields:[...dirty].sort(), needs_en_sync:dirty.size > 0, _zh_synced:synced};
+}
+function searchFields(row) {
+  return [...TEXT_FIELDS, ...ZH_FIELDS, 'reviewer_note', 'action_id'].map(key => String(row[key] ?? ''));
+}
 const deferred = () => list(state.root?.deferred_observations);
 const segments = () => list(state.root?.timeline_segments);
 const failures = () => list(state.root?.failed_stages);
@@ -1967,15 +2101,35 @@ function normalize(raw, index, media, forceRejected = false) {
   const start_s = Math.max(0, start);
   const review = forceRejected ? 'rejected' : raw.review_status;
   const review_status = ['approved','rejected'].includes(review) ? review : 'pending';
-  return {...raw, action_id:String(raw.action_id ?? raw.id ?? raw.sample_id ?? raw.annotation_id ?? 'ACTION_' + (index + 1)),
+  const row = {...raw, action_id:String(raw.action_id ?? raw.id ?? raw.sample_id ?? raw.annotation_id ?? 'ACTION_' + (index + 1)),
     source_media:String(raw.source_media || raw.video_path || raw.video_file || raw.filename || raw.media?.path ||
       (typeof raw.video === 'string' ? raw.video : '') || media.path || media.source_path || ''),
     source_fps:fps, start_s, end_s:end > start_s ? end : start_s + 1 / fps,
     label:String(raw.label ?? raw.labels?.action ?? raw.action ?? (typeof raw.labels === 'string' ? raw.labels : '')),
-    object:String(raw.object ?? raw.labels?.noun ?? raw.noun ?? ''), description:String(raw.description ?? raw.labels?.narration ?? raw.narration ?? ''),
+    action:hasExplicitLabel(raw) || raw.labels?.verb !== undefined || raw.verb !== undefined
+      ? String(raw.action ?? raw.labels?.verb ?? raw.verb ?? '') : '',
+    object:String(raw.object ?? raw.labels?.noun ?? raw.noun ?? ''),
+    tool:normalizeNullableText(hasOwn(raw, 'tool') ? raw.tool : raw.labels?.tool),
+    description:String(raw.description ?? raw.labels?.narration ?? raw.narration ?? ''),
     status:raw.status === 'uncertain' ? 'uncertain' : 'observed', review_status, review_required:review_status === 'pending',
     boundary_status:raw.boundary_status || 'unreviewed', reviewer_note:String(raw.reviewer_note ?? ''),
     boxes:spatial(raw.boxes ?? raw.bboxes ?? raw.bbox), relations:spatial(raw.relations ?? raw.relationships)};
+  for (const f of TEXT_FIELDS) {
+    const zhKey = f + '_zh';
+    if (hasZhField(raw, f)) row[zhKey] = f === 'tool' ? normalizeNullableText(raw[zhKey]) : String(raw[zhKey] ?? '');
+    else delete row[zhKey];
+  }
+  row.en_sync_fields = [...new Set(list(raw.en_sync_fields).filter(f => TEXT_FIELDS.includes(f)))].sort();
+  row.needs_en_sync = Boolean(raw.needs_en_sync) || row.en_sync_fields.length > 0;
+  row._zh_synced = {};
+  if (raw._zh_synced && typeof raw._zh_synced === 'object') {
+    for (const f of TEXT_FIELDS) if (hasOwn(raw._zh_synced, f) && raw._zh_synced[f] !== undefined)
+      row._zh_synced[f] = raw._zh_synced[f];
+  } else {
+    for (const f of TEXT_FIELDS) if (!row.en_sync_fields.includes(f) && hasZhField(row, f))
+      row._zh_synced[f] = row[f + '_zh'];
+  }
+  return row;
 }
 function dataset(payload) {
   if (!payload || typeof payload !== 'object') throw Error('Expected a JSON object or an array.');
@@ -1994,7 +2148,12 @@ function dataset(payload) {
     while (used.has(r.action_id)) r.action_id = original + '~' + (++n);
     used.add(r.action_id);
   }
-  return {root, rows};
+  const inputs = [...records, ...list(root?.rejected_actions), ...list(root?.action_catalog),
+    ...list(root?.timeline_segments), ...list(root?.deferred_observations).map(d => d?.raw_action)].filter(r => r && typeof r === 'object');
+  const draftHasStructured = {action:inputs.some(hasActionProp), tool:inputs.some(hasToolProp)};
+  const draftHasBilingual = inputs.some(hasBilingual);
+  const draftHasSyncMetadata = inputs.some(hasSyncMetadata);
+  return {root, rows, draftHasStructured, draftHasBilingual, draftHasSyncMetadata};
 }
 async function signature(text) {
   if (globalThis.crypto?.subtle) {
@@ -2025,19 +2184,32 @@ function patch() {
       continue;
     }
     if (base === row) continue;
-    const changes = Object.fromEntries(Object.entries(row).filter(([key, value]) => base[key] !== value));
+    const changes = Object.fromEntries(Object.entries(row).filter(([key, value]) => !sameValue(base[key], value)));
     if (Object.keys(changes).length) edits.push([row.action_id, changes]);
   }
   return {version:1, edits, added, deleted:[...state.base.keys()].filter(id => !ids.has(id)), promoted:state.promoted};
+}
+function restoreRow(fields) {
+  const row = normalize(fields, 0, {});
+  // Saved fields are already flattened; later edits take precedence over legacy nested aliases.
+  if (hasOwn(fields, 'tool')) row.tool = normalizeNullableText(fields.tool);
+  if (Number.isFinite(fields.start_s) && Number.isFinite(fields.end_s) && fields.end_s > fields.start_s) {
+    row.start_s = fields.start_s;
+    row.end_s = fields.end_s;
+  }
+  return row;
 }
 function restore(raw) {
   const p = JSON.parse(raw);
   if (p.version !== 1 || ![p.edits,p.added,p.deleted,p.promoted].every(Array.isArray)) throw Error('Unknown save format.');
   const edits = new Map(p.edits), removed = new Set(p.deleted);
   const rows = [...state.base.values()].filter(r => !removed.has(r.action_id)).map(r =>
-    edits.has(r.action_id) ? {...r, ...edits.get(r.action_id), action_id:r.action_id} : r);
-  state.rows = rows.concat(p.added.map(entry => entry.evidenceFrom === undefined ? entry.fields :
-    {...entry.fields, evidence_frames:deferred()[entry.evidenceFrom]?.evidence_frames || []}));
+    edits.has(r.action_id) ? restoreRow({...r, ...edits.get(r.action_id), action_id:r.action_id}) : r);
+  state.rows = rows.concat(p.added.map(entry => {
+    const row = restoreRow(entry.fields);
+    if (entry.evidenceFrom !== undefined) row.evidence_frames = deferred()[entry.evidenceFrom]?.evidence_frames || [];
+    return row;
+  }));
   state.promoted = p.promoted;
 }
 function flush() {
@@ -2064,21 +2236,21 @@ function changed() {
 }
 function clearFilters() {
   state.allMedia=false;
-  for (const id of ['search','reviewFilter','confidenceFilter']) $(id).value = '';
+  for (const id of ['search','reviewFilter','confidenceFilter','syncFilter']) $(id).value = '';
 }
 async function openDraft(file, demo=false) {
   if (!file) return;
   const serial = ++state.loadSerial;
   try {
     const text = await file.text();
-    const {root, rows} = dataset(parseFile(text, file.name));
+    const {root, rows, draftHasStructured, draftHasBilingual, draftHasSyncMetadata} = dataset(parseFile(text, file.name));
     const key = 'video-action-reviewer:1:' + file.name + ':' + (root?.video?.sha256 || '') + ':' + await signature(text);
     if (serial !== state.loadSerial) return;
     if (!flush() && !confirm('Local save failed. Discard unsaved edits and open the new draft?')) return;
     configureDemo(demo);
     zoom=1;state.allMedia=false;
     Object.assign(state, {root, name:file.name, key, base:new Map(rows.map(r => [r.action_id, r])), rows,
-      promoted:[], history:[], selected:null, view:'actions', dirty:false});
+      promoted:[], history:[], selected:null, view:'actions', dirty:false, draftHasStructured, draftHasBilingual, draftHasSyncMetadata});
     clearFilters();
     notice('');
     setSave('Original draft');
@@ -2090,7 +2262,9 @@ async function openDraft(file, demo=false) {
       notice('The local save could not be read. The original draft is open.', true);
     }
     $('draftName').textContent = file.name;
+    state.lang = usesBilingual() ? 'zh' : 'en';
     render();
+    resetRenameInputs();
     if (current()) seek(current().start_s);
   } catch (error) {
     if (serial === state.loadSerial) notice('Could not open draft. ' + error.message, true);
@@ -2118,7 +2292,8 @@ function filtered(rows) {
   const query = $('search').value.trim().toLowerCase();
   return rows.filter(r => (!$('reviewFilter').value || r.review_status === $('reviewFilter').value) &&
     (!$('confidenceFilter').value || r.status === $('confidenceFilter').value) &&
-    (!query || [r.label,r.object,r.description,r.reviewer_note,r.action_id].some(s => s.toLowerCase().includes(query))));
+    (!$('syncFilter').value || needsSync(r)) &&
+    (!query || searchFields(r).some(s => s.toLowerCase().includes(query))));
 }
 function refreshScope() {
   state.mediaRows = scopeRows();
@@ -2155,7 +2330,7 @@ function seek(t) {
 function now() { return !state.demo && video.readyState >= 1 ? video.currentTime : state.cursor; }
 function edit(changes) {
   const row = current();
-  if (!row || Object.entries(changes).every(([k,v]) => row[k] === v)) return false;
+  if (!row || Object.entries(changes).every(([k,v]) => sameValue(row[k], v))) return false;
   checkpoint();
   state.rows = state.rows.map(r => r === row ? {...r,...changes} : r);
   changed();
@@ -2223,7 +2398,9 @@ function promote(index) {
   const d = deferred()[index], r = d.raw_action || {};
   const t = evidenceTime(d.evidence_frames?.[0]) ?? firstNumber(d.timestamp_s, d.timestamp_sec);
   if (t === undefined) { notice('This observation has no evidence timestamp.', true); return; }
-  createAction(t, 1, {label:r.label, object:r.object, description:r.description, status:r.status || d.status || 'uncertain',
+  const text = Object.fromEntries([...TEXT_FIELDS, ...ZH_FIELDS, 'needs_en_sync', 'en_sync_fields']
+    .filter(key => r[key] !== undefined).map(key => [key, r[key]]));
+  createAction(t, 1, {...text, status:r.status || d.status || 'uncertain',
     evidence_frames:list(d.evidence_frames), window_ids:d.window_id ? [d.window_id] : [], observation_refs:d.observation_ref ? [d.observation_ref] : []}, index);
   notice('Promoted observation to action.',false,state.history.at(-1));
 }
@@ -2237,37 +2414,84 @@ function undo() {
 function rename() {
   const oldLabel = $('oldLabel').value, newLabel = $('newLabel').value.trim(), object = $('matchObject').value;
   if (!newLabel || !oldLabel) { notice('Enter the current label and a new label.', true); return; }
-  const matches = state.rows.filter(r => r.label === oldLabel && (!object || r.object === object));
+  const matches = state.rows.filter(r => displayField(r, 'label') === oldLabel && (!object || displayField(r, 'object') === object));
   if (matches.length && newLabel !== oldLabel) {
     const ids = new Set(matches.map(r => r.action_id));
     checkpoint();
-    state.rows = state.rows.map(r => ids.has(r.action_id) ? {...r,label:newLabel} : r);
+    state.rows = state.rows.map(r => ids.has(r.action_id) ? applyTextChange(r, 'label', newLabel, state.lang) : r);
     changed(); render();
   }
   notice('Updated ' + (newLabel === oldLabel ? 0 : matches.length) + ' matching actions.',false,matches.length && newLabel!==oldLabel ? state.history.at(-1) : null);
 }
-function canonical(r) {
+function exportFields() {
+  return {action:usesAction(), tool:usesTool(), sync:includesSync()};
+}
+function serializeReviewedAction(r, labelId, fields = exportFields()) {
+  const out = {action_id:r.action_id};
+  if (labelId !== undefined) out.label_id = labelId;
+  Object.assign(out, {start_s:r.start_s, end_s:r.end_s, label:r.label});
+  if (fields.action || r.action !== '') out.action = r.action;
+  out.object = r.object;
+  if (fields.tool || r.tool !== null || hasZhField(r,'tool')) out.tool = r.tool ?? null;
+  Object.assign(out, {description:r.description, status:r.status, boundary_status:r.boundary_status,
+    review_status:r.review_status, review_required:r.review_required, reviewer_note:r.reviewer_note});
+  for (const key of ZH_FIELDS) if (r[key] !== undefined) out[key] = r[key];
+  if (fields.sync || needsSync(r)) {
+    out.needs_en_sync = needsSync(r);
+    out.en_sync_fields = r.en_sync_fields;
+  }
+  const reserved = new Set([...Object.keys(out), ...TEXT_FIELDS, ...ZH_FIELDS, 'label_id', 'needs_en_sync', 'en_sync_fields', '_zh_synced']);
+  for (const [key,value] of Object.entries(r)) if (!reserved.has(key))
+    Object.defineProperty(out, key, {value, enumerable:true, writable:true, configurable:true});
+  // A stale nested tool alias would resurrect a cleared tool when reopening this draft.
+  if (out.labels && typeof out.labels === 'object' && hasOwn(out.labels, 'tool') && r.tool === null)
+    out.labels = {...out.labels, tool:null};
+  return out;
+}
+function canonical(r, fields = exportFields()) {
   return {id:r.action_id, source_media:r.source_media, timestamp_sec:r.start_s,
     time:{start_sec:r.start_s, end_sec:r.end_s, source_fps:r.source_fps},
-    labels:{action:r.label, noun:r.object, narration:r.description}, object:r.object, status:r.status,
-    review_status:r.review_status, boundary_status:r.boundary_status, boxes:r.boxes, relations:r.relations};
+    labels:{action:r.label, ...(r.action ? {verb:r.action} : {}), noun:r.object,
+      ...(r.tool ? {tool:r.tool} : {}), narration:r.description},
+    label:r.label, ...(fields.action || r.action !== '' ? {action:r.action} : {}), object:r.object,
+    ...(fields.tool || r.tool !== null || hasZhField(r,'tool') ? {tool:r.tool ?? null} : {}),
+    status:r.status, review_status:r.review_status, boundary_status:r.boundary_status, boxes:r.boxes, relations:r.relations};
+}
+function catalogKey(r) {
+  if (r.label || r.action || r.object || r.tool)
+    return JSON.stringify(['en', r.label, r.action || '', r.object || '', r.tool ?? null]);
+  return JSON.stringify(['zh_pending', r.label_zh || r.action_id, r.action_zh || '', r.object_zh || '', r.tool_zh ?? null]);
 }
 function reviewedDraft() {
-  if (!state.root) return state.rows.map(r => ({...canonical(r), reviewer_note:r.reviewer_note, review_required:r.review_required}));
+  const fields = exportFields();
+  if (!state.root) return state.rows.map(r => ({...serializeReviewedAction(r, r.label_id, fields), ...canonical(r, fields)}));
   const out = structuredClone(state.root);
   const pending = state.rows.filter(r => r.review_status === 'pending').length;
-  const labelKey = r => JSON.stringify([r.label, r.object]);
-  const original = new Map(list(out.action_catalog).map(entry => [labelKey(entry),entry]));
+  const original = new Map(list(out.action_catalog).map(entry => [catalogKey(entry),entry]));
   const catalog = new Map();
   const actions = [], rejected_actions = [];
   for (const r of state.rows) {
-    if (r.review_status === 'rejected') { rejected_actions.push({...r}); continue; }
-    const key = labelKey(r);
-    if (!catalog.has(key)) catalog.set(key, {...original.get(key), label_id:'LABEL_' + String(catalog.size + 1).padStart(4,'0'),
-      label:r.label, object:r.object, status:original.get(key)?.status || 'human_candidate', review_status:'approved'});
+    if (r.review_status === 'rejected') {
+      rejected_actions.push(serializeReviewedAction(r, r.label_id, fields));
+      continue;
+    }
+    const key = catalogKey(r);
+    if (!catalog.has(key)) {
+      const previous = original.get(key) || {};
+      const entry = {label_id:'LABEL_' + String(catalog.size + 1).padStart(4,'0'), label:r.label,
+        ...(fields.action ? {action:r.action} : {}), object:r.object,
+        ...(fields.tool ? {tool:r.tool ?? null} : {}),
+        status:previous.status || 'human_candidate', review_status:'approved'};
+      for (const zhKey of ZH_FIELDS) if (r[zhKey] !== undefined) entry[zhKey] = r[zhKey];
+      const reserved = new Set([...Object.keys(entry), 'action', 'tool', ...ZH_FIELDS, '_zh_synced', 'needs_en_sync', 'en_sync_fields']);
+      for (const [name,value] of Object.entries(previous)) if (!reserved.has(name))
+        Object.defineProperty(entry, name, {value, enumerable:true, writable:true, configurable:true});
+      catalog.set(key,entry);
+    }
     const entry = catalog.get(key);
+    for (const zhKey of ZH_FIELDS) if (entry[zhKey] !== r[zhKey]) delete entry[zhKey];
     if (r.review_status === 'pending') entry.review_status = 'pending';
-    actions.push({...r,label_id:entry.label_id});
+    actions.push(serializeReviewedAction(r, entry.label_id, fields));
   }
   return {...out, status:pending ? 'in_review' : 'human_reviewed', review_status:pending ? 'in_progress' : 'completed',
     reviewed_at:new Date().toISOString(), review_queue_count:pending, actions,rejected_actions, action_catalog:[...catalog.values()],
@@ -2277,19 +2501,31 @@ function cleanRecords() {
   return state.rows.filter(r => r.review_status === 'approved' ||
     ($('cleanFilter').value === 'observed' && r.review_status === 'pending' && r.status === 'observed'));
 }
-const csvHeaders = 'action_id,source_media,start_s,end_s,duration_s,label,object,status,review_status,boundary_status,reviewer_note,description'.split(',');
+const csvHeaders = 'action_id,source_media,start_s,end_s,duration_s,label,action,object,tool,status,review_status,boundary_status,reviewer_note,description'.split(',');
 function cleanCSV(rows) {
   function cell(value) {
     const text = String(value ?? '');
     return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g,'""') + '"' : text;
   }
-  const lines = rows.map(r => csvHeaders.map(key => cell(key === 'duration_s' ? ms(r.end_s-r.start_s) : r[key])).join(','));
+  const lines = rows.map(r => csvHeaders.map(key => key === 'tool' && r.tool === null ? '""' :
+    cell(key === 'duration_s' ? ms(r.end_s-r.start_s) : r[key])).join(','));
   return [csvHeaders.join(','), ...lines, ''].join('\r\n');
 }
 function download(mode) {
   if (!state.key) return;
   const csv = mode === 'csv';
-  const body = csv ? cleanCSV(cleanRecords()) : JSON.stringify(mode === 'reviewed' ? reviewedDraft() : cleanRecords().map(canonical),null,2);
+  const rows = cleanRecords();
+  if (mode === 'json' || mode === 'csv') {
+    const unsynced = rows.filter(needsSync);
+    if (unsynced.length) {
+      notice('Clean export blocked: ' + unsynced.length + ' action(s) need EN sync (' +
+        unsynced.slice(0,3).map(r => r.action_id).join(', ') + (unsynced.length > 3 ? ', …' : '') +
+        '). Export Reviewed Draft (.json) for downstream EN sync or edit the English fields in EN mode.', true);
+      return;
+    }
+  }
+  const fields = exportFields();
+  const body = csv ? cleanCSV(rows) : JSON.stringify(mode === 'reviewed' ? reviewedDraft() : rows.map(r => canonical(r, fields)),null,2);
   const filename = state.name.replace(/\.[^.]+$/,'') + (csv ? '.clean.csv' : mode === 'reviewed' ? '.reviewed.json' : '.clean.json');
   const a = node('a');
   a.href = URL.createObjectURL(new Blob([body],{type:csv ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8'}));
@@ -2373,7 +2609,7 @@ function renderTimeline() {
       'bar ' + colorClass(r) + (selected ? ' selected' : '')
     );
     bar.title =
-      (r.label || 'Untitled action') +
+      (displayField(r, 'label') || 'Untitled action') +
       ' · ' +
       clock(r.start_s) +
       ' – ' +
@@ -2384,7 +2620,7 @@ function renderTimeline() {
     bar.tabIndex = selected ? 0 : -1;
     bar.style.top = 28 + 22 * lane + 'px';
     placeInterval(bar, r.start_s, r.end_s);
-    bar.append(node('span', r.label, 'bar-label'));
+    bar.append(node('span', displayField(r, 'label'), 'bar-label'));
     if (selected)
       for (const side of ['start', 'end']) {
         const handle = node('span', null, 'trim');
@@ -2523,6 +2759,7 @@ function renderQueue() {
     const detail=node('small',info), stamp=node('span',time,'time');
     if(row){
       detail.append(node('span',row.review_status+' · '+row.status,'chip'));
+      if (needsSync(row)) detail.append(node('span','EN sync','chip sync-chip'));
       stamp.append(node('em','– '+clock(row.end_s)+' · '+ms(row.end_s-row.start_s)+'s'));
     }
     content.append(node('strong',label),detail);pick.append(stamp,content);
@@ -2532,21 +2769,23 @@ function renderQueue() {
     parts.append(el); count++;
   }
   if (actions) {
-    for (const r of state.visible) item(r.label || 'Untitled action',clock(r.start_s),
-      r.object,() => rollTo(r.action_id),r.action_id === state.selected,null,r);
+    for (const r of state.visible) item(displayField(r,'label') || 'Untitled action',clock(r.start_s),
+      ['action','object','tool'].map(field => displayField(r,field)).filter(Boolean).join(' · '),
+      () => rollTo(r.action_id),r.action_id === state.selected,null,r);
   } else if (state.view === 'deferred') {
     deferred().forEach((d,i) => {
       if (state.promoted.includes(i)) return;
       const t = evidenceTime(d.evidence_frames?.[0]) ?? firstNumber(d.timestamp_s,d.timestamp_sec);
-      item(d.raw_action?.label || 'Deferred observation',t == null ? 'No time' : clock(t),
-        [d.raw_action?.object,d.raw_action?.description,d.reason].filter(Boolean).join(' · '),
+      item(displayField(d.raw_action,'label') || 'Deferred observation',t == null ? 'No time' : clock(t),
+        [...['action','object','tool','description'].map(field => displayField(d.raw_action,field)),d.reason].filter(Boolean).join(' · '),
         () => { if (t != null) seek(t); },false,button('Promote to Action',() => promote(i)));
     });
   } else {
     for (const s of segments()) {
       const lo = firstNumber(s.source_start_s,s.start_s), hi = firstNumber(s.source_end_s,s.end_s);
       const gap = s.kind === 'unknown' && hi > lo ? button('+ Create Action in Gap',() => createAction(lo,hi-lo)) : null;
-      item(s.label || s.kind || 'Segment',clock(lo || 0),[clock(hi || 0),s.unknown_reason,s.description].filter(Boolean).join(' · '),
+      item(displayField(s,'label') || s.kind || 'Segment',clock(lo || 0),
+        [clock(hi || 0),s.unknown_reason,...['action','object','tool','description'].map(field => displayField(s,field))].filter(Boolean).join(' · '),
         () => seek(lo),false,gap);
     }
   }
@@ -2563,15 +2802,46 @@ function renderQueue() {
 }
 function suggestions(id, key) {
   const frequency = new Map();
-  if (key === 'label') for (const entry of list(state.root?.action_catalog)) if (entry.label) frequency.set(entry.label,0);
-  for (const r of state.rows) if (r[key]) frequency.set(r[key], (frequency.get(r[key]) || 0) + 1);
+  for (const entry of list(state.root?.action_catalog)) {
+    const value = displayField(entry,key);
+    if (value) frequency.set(value,0);
+  }
+  for (const r of state.rows) {
+    const value = displayField(r,key);
+    if (value) frequency.set(value,(frequency.get(value) || 0) + 1);
+  }
   const parts = document.createDocumentFragment();
   for (const [name] of [...frequency].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]))) {
     const opt = node('option'); opt.value = name; parts.append(opt);
   }
   $(id).replaceChildren(parts);
 }
-const editorFields = {start:'start_s',end:'end_s',label:'label',object:'object',description:'description',confidence:'status',note:'reviewer_note'};
+function renderSuggestions() {
+  for (const field of ['label','action','object','tool']) suggestions(field + 'Catalog', field);
+}
+function renderSync(row) {
+  $('syncBanner').hidden = !row || !needsSync(row);
+  $('syncStatus').textContent = row && needsSync(row) ? 'EN sync needed' +
+    (row.en_sync_fields.length ? ': ' + row.en_sync_fields.join(', ') : '') : '';
+  for (const field of TEXT_FIELDS) {
+    const ref = $(field + 'Ref');
+    ref.textContent = refField(row,field);
+    ref.hidden = !ref.textContent;
+  }
+}
+function resetRenameInputs() {
+  $('oldLabel').value = displayField(current(),'label') || '';
+  $('matchObject').value = '';
+  $('newLabel').value = '';
+}
+function switchLanguage(lang = state.lang === 'zh' ? 'en' : 'zh') {
+  if (lang === state.lang) return;
+  state.lang = lang;
+  render();
+  resetRenameInputs();
+}
+const editorFields = {start:'start_s',end:'end_s',label:'label',action:'action',object:'object',tool:'tool',
+  confidence:'status',description:'description',note:'reviewer_note'};
 function renderInspector() {
   const r = state.view === 'actions' ? current() : null;
   const panel=$('inspector');
@@ -2586,8 +2856,10 @@ function renderInspector() {
   $('stateBadge').textContent = r?.review_status || 'No selection';
   $('recordId').textContent = r?.action_id || '';
   $('boundaryState').textContent = r?.boundary_status ? ms(r.end_s-r.start_s)+'s · '+r.boundary_status : '';
-  for (const [id,key] of Object.entries(editorFields)) $(id).value = r?.[key] ?? '';
-  if (!$('mergeDetails').open) $('oldLabel').value = r?.label || '';
+  for (const [id,key] of Object.entries(editorFields)) $(id).value = TEXT_FIELDS.includes(key) ? displayField(r,key) ?? '' : r?.[key] ?? '';
+  $('tool').placeholder = state.lang === 'zh' ? '徒手操作（留空为 null）' : 'Bare hand (empty = null)';
+  renderSync(r);
+  if (!$('mergeDetails').open) $('oldLabel').value = displayField(r,'label') || '';
   const chips = list(r?.evidence_frames).map(evidenceTime).filter(Number.isFinite).map(t => button(Number(t).toFixed(Number.isInteger(t) ? 1 : 3).replace(/(\.\d)0+$/,'$1') + 's',() => seek(t)));
   for(const chip of chips)chip.prepend(icon('camera'));
   $('evidence').replaceChildren(...(chips.length ? chips : [node('small','No evidence frames')]));
@@ -2614,7 +2886,7 @@ function render() {
   for (const id of ['reviewed','cleanJson','cleanCsv','new','reset','merge']) $(id).disabled = !state.key;
   $('play').disabled = !state.demo&&!state.mediaURL;
   renderTimeline(); renderQueue(); renderInspector();
-  suggestions('labelCatalog','label'); suggestions('objectCatalog','object');
+  renderSuggestions();
   updateClock();
 }
 const overlayColors = {approved:'#84efb5',rejected:'#d6afb8',pending:'#a4caff'};
@@ -3005,7 +3277,7 @@ function drawOverlay(t) {
   if (!state.demo) active.forEach((r) => drawBoxes(r, overlayColors[r.review_status], size));
   for (const [i, r] of active.entries()) {
     const y = 12 + i * (size + 12),
-      text = r.review_status + '  ·  ' + (r.label || 'Untitled action');
+      text = r.review_status + '  ·  ' + (displayField(r, 'label') || 'Untitled action');
     plate(ctx, 12, y, Math.min(w - 24, ctx.measureText(text).width + 18), size + 8, 4, 'rgba(10,17,26,.86)');
     ctx.fillStyle = overlayColors[r.review_status];
     ctx.fillText(text, 21, y + size + 1, w - 42);
@@ -3120,15 +3392,18 @@ for (const [id,key] of Object.entries(editorFields).filter(([id]) => !['start','
   input.onblur = () => { editingId = null; };
   input.oninput = () => {
     const row = current();
-    if (!row || row[key] === input.value) return;
+    if (!row) return;
+    const updated = TEXT_FIELDS.includes(key) ? applyTextChange(row, key, input.value, state.lang) : {...row,[key]:input.value};
+    if (sameValue(row, updated)) return;
     if (editingId !== row.action_id || id === 'confidence') checkpoint();
     editingId = row.action_id;
-    state.rows = state.rows.map(r => r === row ? {...r,[key]:input.value} : r);
+    state.rows = state.rows.map(r => r === row ? updated : r);
     changed();
     state.mediaRows = scopeRows();
     state.visible = filtered(state.allMedia ? state.rows : state.mediaRows).sort((a,b) => a.start_s-b.start_s);
     renderTimeline(); renderQueue(); updateClock();
-    suggestions('labelCatalog','label'); suggestions('objectCatalog','object');
+    renderSync(updated);
+    renderSuggestions();
     updateShell();$('undo').disabled = false;
     for(const b of $('notice').querySelectorAll('button'))b.disabled=b.undoEntry!==state.history.at(-1);
     if (id === 'label' && !$('mergeDetails').open) $('oldLabel').value = input.value;
@@ -3151,7 +3426,7 @@ const commands = {
     clearTimeout(state.timer);
     try { localStorage.removeItem(state.key); } catch { notice('The browser could not clear this local save.',true); return; }
     Object.assign(state,{rows:[...state.base.values()], history:[], promoted:[], selected:null, view:'actions', dirty:false});
-    clearFilters(); render(); if (current()) seek(current().start_s);
+    clearFilters(); render(); resetRenameInputs(); if (current()) seek(current().start_s);
     setSave('Original draft'); notice('All edits reset.');
   },
   reviewed:() => download('reviewed'), cleanJson:() => download('json'), cleanCsv:() => download('csv')
@@ -3161,7 +3436,7 @@ for (const [id,view] of [['actionsTab','actions'],['deferredTab','deferred'],['s
   $(id).onclick = () => { state.view = view; render(); };
 }
 $('search').oninput = render;
-$('reviewFilter').onchange = $('confidenceFilter').onchange = render;
+$('reviewFilter').onchange = $('confidenceFilter').onchange = $('syncFilter').onchange = render;
 $('speed').onchange = () => { video.playbackRate = Number($('speed').value); };
 $('loop').onchange = () => {checkLoop();renderTimeline();updateClock();};
 $('hideRejected').onchange = updateClock;
@@ -3294,7 +3569,9 @@ function updateShell() {
   $('replaceDraft').textContent = state.key ? 'Replace draft' : 'Open draft';
   $('schema').textContent = state.root?.schema_version || (state.key ? 'Draft' : 'Studio');
   $('clear').hidden =
-    !state.allMedia && !['search', 'reviewFilter', 'confidenceFilter'].some((id) => $(id).value);
+    !state.allMedia && !['search', 'reviewFilter', 'confidenceFilter', 'syncFilter'].some((id) => $(id).value);
+  $('langZh').setAttribute('aria-pressed', String(state.lang === 'zh'));
+  $('langEn').setAttribute('aria-pressed', String(state.lang === 'en'));
   $('undo').replaceChildren(icon('undo'), 'Undo (' + state.history.length + ')');
 }
 function toggleTheme() {
@@ -3324,7 +3601,8 @@ const paletteCommands = [
 paletteCommands.push(
   ...[
     ['Pending only', 'reviewFilter', 'pending'],
-    ['Uncertain only', 'confidenceFilter', 'uncertain']
+    ['Uncertain only', 'confidenceFilter', 'uncertain'],
+    ['Needs EN sync', 'syncFilter', 'needed']
   ].map(([label, id, value]) => ({
     label: 'Filter: ' + label,
     run: () => filterCommand(id, value),
@@ -3337,6 +3615,7 @@ paletteCommands.push(
     enabled: () => !$('studio').hidden
   })),
   { label: 'Toggle dark / light theme', run: toggleTheme },
+  { label: 'Switch display language (中文 / EN)', run: () => switchLanguage() },
   { label: 'Load interactive demo', run: startDemo }
 );
 let paletteItems = [],
@@ -3363,14 +3642,14 @@ function renderPalette() {
   );
   const rows = state.rows
     .filter((r) =>
-      [r.label, r.object, r.action_id, clock(r.start_s), clock(r.end_s), String(r.start_s)].some((v) =>
+      [...searchFields(r), clock(r.start_s), clock(r.end_s), String(r.start_s)].some((v) =>
         v.toLowerCase().includes(query)
       )
     )
     .slice(0, 10);
   paletteItems.push(
     ...rows.map((r) => ({
-      label: r.label || r.action_id,
+      label: displayField(r,'label') || r.action_id,
       hint: clock(r.start_s) + ' · ' + r.action_id,
       run: () => jump(r)
     }))
@@ -3429,6 +3708,15 @@ for (const dialog of [$('palette'), $('help')])
   };
 $('demoTop').onclick = $('demoLaunch').onclick = startDemo;
 $('theme').onclick = toggleTheme;
+$('langZh').onclick = () => switchLanguage('zh');
+$('langEn').onclick = () => switchLanguage('en');
+$('editEn').onclick = () => {
+  const row = current();
+  if (!row) return;
+  const field = row.en_sync_fields[0] || 'label';
+  switchLanguage('en');
+  $(field).focus();
+};
 $('paletteOpen').onclick = openPalette;
 $('helpOpen').onclick = () => $('help').showModal();
 $('closeHelp').onclick = () => $('help').close();
